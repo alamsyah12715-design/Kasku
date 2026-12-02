@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KasKu — Kas Kelas & Tabungan Siswa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-800 min-h-screen">
+  <!-- Header -->
+  <div class="bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 text-white pb-24 pt-8 px-4">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 mb-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Cloud Web App · GitHub & Vercel
+        </span>
+        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">KasKu — Kas Kelas & Tabungan Siswa</h1>
+        <p class="text-sm text-slate-300 mt-1">Transparansi saldo tabungan pribadi untuk siswa dan kendali kas lengkap untuk guru.</p>
+      </div>
+
+      <div class="inline-flex p-1.5 rounded-2xl bg-slate-800/90 border border-slate-700 self-start md:self-auto">
+        <button id="tabSiswa" type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow transition">
+          Portal Siswa
+        </button>
+        <button id="tabGuru" type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white transition">
+          Panel Guru
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 -mt-16 pb-16">
+    <div id="alertBox" class="hidden mb-6 rounded-2xl px-5 py-3.5 text-sm font-semibold shadow-lg"></div>
+
+    <!-- ==================== PORTAL SISWA ==================== -->
+    <section id="viewSiswa">
+      <div id="siswaLoginCard" class="max-w-md mx-auto bg-white rounded-3xl shadow-xl border border-slate-200/80 p-7 md:p-8">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-extrabold text-lg mb-4">S</div>
+        <h2 class="text-xl font-bold text-slate-900">Masuk sebagai Siswa</h2>
+        <p class="text-sm text-slate-500 mt-1 mb-6">Lihat saldo tabungan pribadi Anda, ajukan setor dengan bukti transfer, atau ubah password.</p>
+
+        <form onsubmit="handleLoginSiswa(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Username Siswa</label>
+            <input id="swUser" type="text" required autocomplete="username" placeholder="Contoh: budi.siswa"
+              class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Password</label>
+            <input id="swPass" type="password" required autocomplete="current-password" placeholder="••••••••"
+              class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button id="btnLoginSiswa" type="submit"
+            class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md transition">
+            Lihat Tabungan Saya
+          </button>
+        </form>
+      </div>
+
+      <div id="siswaDashboard" class="hidden space-y-6">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 md:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-100">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Akun Siswa Terverifikasi</span>
+              <h2 id="swOutNama" class="text-2xl font-extrabold text-slate-900 mt-0.5">-</h2>
+              <p id="swOutMeta" class="text-sm text-slate-500">-</p>
+            </div>
+            <button type="button" onclick="logoutSiswa()"
+              class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 self-start">
+              Keluar Akun
+            </button>
+          </div>
+
+          <div class="mt-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 p-6 md:p-8 text-white shadow-lg">
+            <p class="text-xs font-bold uppercase tracking-widest text-indigo-100">Jumlah Saldo Tabungan Anda</p>
+            <p id="swOutSaldo" class="text-3xl md:text-4xl font-extrabold mt-2">Rp 0</p>
+            <p class="text-xs text-indigo-100 mt-2">Saldo bertambah setelah pengajuan bukti transfer disetujui oleh guru.</p>
+          </div>
+
+          <!-- Form Ajukan Setor -->
+          <form onsubmit="handleAjukanSetor(event)" class="mt-8 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 md:p-6 space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Tambah Tabungan via Bukti Transfer</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Transfer sesuai nominal lalu unggah gambar bukti transfer atau tempel tautan bukti.</p>
+            </div>
+
+            <!-- Rekening / E-Wallet Tujuan -->
+            <div class="rounded-2xl border border-indigo-200 bg-indigo-50/80 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-900">
+                  Rekening / E-Wallet Tujuan Transfer Tabungan
+                </p>
+                <span class="text-[11px] font-semibold text-indigo-700 bg-white/80 px-2.5 py-0.5 rounded-full border border-indigo-200">
+                  Wajib Sesuai Nominal
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="rounded-xl bg-white border border-indigo-100 p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="font-bold text-slate-500">Transfer Bank (BCA)</p>
+                    <p id="rekBankTujuan" class="font-mono font-bold text-slate-900 text-sm mt-0.5">7218063052</p>
+                    <p class="text-slate-500 mt-0.5">a.n. ALAMSYAH</p>
+                  </div>
+                  <button type="button" onclick="salinTujuanTransfer('rekBankTujuan')"
+                    class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shrink-0">
+                    Salin
+                  </button>
+                </div>
+
+                <div class="rounded-xl bg-white border border-indigo-100 p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="font-bold text-slate-500">E-Wallet (DANA / ShopeePay)</p>
+                    <p id="ewalletTujuan" class="font-mono font-bold text-slate-900 text-sm mt-0.5">085817635047</p>
+                    <p class="text-slate-500 mt-0.5">a.n. ALAMSYAH</p>
+                  </div>
+                  <button type="button" onclick="salinTujuanTransfer('ewalletTujuan')"
+                    class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shrink-0">
+                    Salin
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nominal Setoran (Rp)</label>
+                <input id="ajukanNominal" type="number" min="500" required placeholder="Contoh: 25000"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Bukti Transfer (Foto JPG/PNG)</label>
+                <input id="ajukanFileBukti" type="file" accept="image/*" required onchange="handlePilihBukti(event)"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-indigo-50 file:text-indigo-700" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Keterangan (Opsional)</label>
+              <input id="ajukanKeterangan" type="text" placeholder="Contoh: Transfer BCA / DANA / ShopeePay"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm" />
+            </div>
+
+            <img id="previewBuktiSiswa" alt="Pratinjau bukti transfer" class="hidden max-h-48 rounded-xl border border-slate-200 object-contain bg-white p-2" />
+
+            <button id="btnAjukanSetor" type="submit"
+              class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow">
+              Kirim Bukti Transfer untuk Disetujui
+            </button>
+          </form>
+
+          <!-- Ubah Password Siswa -->
+          <form onsubmit="handleUbahPasswordSiswa(event)" class="mt-8 rounded-2xl border border-amber-200 bg-amber-50/50 p-5 md:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Ubah Password Akun Saya</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Ganti password standar Anda agar akun tabungan tetap aman.</p>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Keamanan Akun</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Password Lama</label>
+                <input id="swPassLama" type="password" required placeholder="Password saat ini"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Password Baru</label>
+                <input id="swPassBaru" type="password" minlength="4" required placeholder="Min. 4 karakter"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Ulangi Password Baru</label>
+                <input id="swPassKonfirmasi" type="password" minlength="4" required placeholder="Ketik ulang password baru"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+
+            <button id="btnUbahPassSiswa" type="submit"
+              class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold shadow-sm">
+              Simpan Password Baru
+            </button>
+          </form>
+
+          <!-- Status Pengajuan Transfer Siswa -->
+          <div class="mt-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-3">
+              <h3 class="text-base font-bold text-slate-900">Status Pengajuan Bukti Transfer Saya</h3>
+              <p class="text-xs text-slate-500">Daftar ajuan berstatus <span class="font-bold text-rose-600">DITOLAK</span> dapat Anda hapus.</p>
+            </div>
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                  <tr>
+                    <th class="py-3 px-4">Tanggal</th>
+                    <th class="py-3 px-4">Nominal</th>
+                    <th class="py-3 px-4">Bukti</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4">Catatan Guru</th>
+                    <th class="py-3 px-4">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="swOutPengajuan" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Riwayat Pribadi -->
+          <div class="mt-8">
+            <h3 class="text-base font-bold text-slate-900 mb-3">Riwayat Setoran & Penarikan Saya</h3>
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                  <tr>
+                    <th class="py-3 px-4">Tanggal</th>
+                    <th class="py-3 px-4">Jenis</th>
+                    <th class="py-3 px-4">Nominal</th>
+                    <th class="py-3 px-4">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="swOutRiwayat" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL GURU ==================== -->
+    <section id="viewGuru" class="hidden">
+      <div id="guruLoginCard" class="max-w-md mx-auto bg-white rounded-3xl shadow-xl border border-slate-200/80 p-7 md:p-8">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-extrabold text-lg mb-4">G</div>
+        <h2 class="text-xl font-bold text-slate-900">Masuk sebagai Guru</h2>
+        <p class="text-sm text-slate-500 mt-1 mb-6">Akses penuh untuk melihat seluruh tabungan siswa, menyetujui bukti transfer, dan mengelola kas kelas.</p>
+
+        <form onsubmit="handleLoginGuru(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Username Guru</label>
+            <input id="grUser" type="text" required autocomplete="username" placeholder="Contoh: guru.wali"
+              class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Password Guru</label>
+            <input id="grPass" type="password" required autocomplete="current-password" placeholder="••••••••"
+              class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <button id="btnLoginGuru" type="submit"
+            class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-md transition">
+            Masuk Dashboard Guru
+          </button>
+        </form>
+      </div>
+
+      <div id="guruDashboard" class="hidden space-y-6">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Mode Administrator Guru</span>
+            <h2 id="grOutNama" class="text-xl font-extrabold text-slate-900">-</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportSaldoSiswaCsv()"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white">
+              Ekspor CSV Saldo Siswa
+            </button>
+            <button type="button" onclick="exportRiwayatTabunganCsv()"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700">
+              Ekspor CSV Riwayat Tabungan
+            </button>
+            <button type="button" onclick="exportKasKelasCsv()"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">
+              Ekspor CSV Kas Kelas
+            </button>
+            <button id="btnResetSemuaData" type="button" onclick="handleResetSemuaDataGuru()"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">
+              Reset Semua Data
+            </button>
+            <button type="button" onclick="logoutGuru()"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">
+              Keluar
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <p class="text-xs font-bold uppercase text-slate-400">Total Tabungan Seluruh Siswa</p>
+            <p id="statTotalTabungan" class="text-2xl font-extrabold text-indigo-600 mt-1">Rp 0</p>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <p class="text-xs font-bold uppercase text-slate-400">Saldo Kas Umum Kelas</p>
+            <p id="statSaldoKas" class="text-2xl font-extrabold text-emerald-600 mt-1">Rp 0</p>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <p class="text-xs font-bold uppercase text-slate-400">Total Siswa Terdaftar</p>
+            <p id="statJumlahSiswa" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Persetujuan Bukti Transfer -->
+        <div class="bg-white rounded-2xl shadow-sm border border-amber-200 p-6">
+          <div class="mb-4">
+            <h3 class="font-bold text-slate-900">Persetujuan Bukti Transfer Tabungan Siswa</h3>
+            <p class="text-xs text-slate-500">Setujui jika uang sudah masuk rekening tabungan; saldo siswa otomatis bertambah.</p>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                <tr>
+                  <th class="py-3 px-4">Tanggal</th>
+                  <th class="py-3 px-4">Siswa</th>
+                  <th class="py-3 px-4">Nominal</th>
+                  <th class="py-3 px-4">Keterangan</th>
+                  <th class="py-3 px-4">Bukti</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4">Aksi Guru</th>
+                </tr>
+              </thead>
+              <tbody id="tabelPengajuanGuru" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Impor Banyak Akun Siswa -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-slate-900">Impor Banyak Akun Siswa Sekaligus</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Header kolom: <code class="bg-slate-100 px-1.5 py-0.5 rounded">nisn,username,password,nama_lengkap,kelas,saldo_awal</code>
+              </p>
+            </div>
+            <button type="button" onclick="unduhTemplateBatchCsv()"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 self-start">
+              Unduh Template CSV
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <input id="batchFileCsv" type="file" accept=".csv,text/csv,.txt" onchange="bacaFileCsvBatch(event)"
+              class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-slate-100 file:text-slate-700" />
+            <span class="text-xs text-slate-400">atau tempel langsung dari Excel di bawah</span>
+          </div>
+
+          <form onsubmit="handleImportBatch(event)" class="space-y-3">
+            <textarea id="batchCsvText" rows="5" required
+              placeholder="nisn,username,password,nama_lengkap,kelas,saldo_awal&#10;0081112234,siti.aisyah,siswa123,Siti Aisyah,XI TKJ 1,20000"
+              class="w-full rounded-xl border border-slate-300 p-3.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <button id="btnImportBatch" type="submit"
+              class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+              Proses Impor Semua Siswa
+            </button>
+          </form>
+        </div>
+
+        <!-- Form Aksi Guru -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <form onsubmit="handleTransaksiTabungan(event)" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-3">
+            <h3 class="font-bold text-slate-900">Catat Setor / Tarik Tabungan Siswa</h3>
+            <select id="trxNisn" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></select>
+            <div class="grid grid-cols-2 gap-3">
+              <select id="trxJenis" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                <option value="setor">Setor (+)</option>
+                <option value="tarik">Tarik (-)</option>
+              </select>
+              <input id="trxNominal" type="number" min="1" required placeholder="Nominal (Rp)"
+                class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <input id="trxTanggal" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            <input id="trxKeterangan" type="text" placeholder="Keterangan (opsional)"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+              Simpan Transaksi Tabungan
+            </button>
+          </form>
+
+          <form onsubmit="handleKasKelas(event)" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-3">
+            <h3 class="font-bold text-slate-900">Catat Kas Umum Kelas</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <select id="kasJenis" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                <option value="masuk">Pemasukan (+)</option>
+                <option value="keluar">Pengeluaran (-)</option>
+              </select>
+              <input id="kasNominal" type="number" min="1" required placeholder="Nominal (Rp)"
+                class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <input id="kasTanggal" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            <input id="kasKeterangan" type="text" required placeholder="Keperluan kas kelas (contoh: Beli spidol)"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+              Simpan Mutasi Kas Kelas
+            </button>
+          </form>
+
+          <form onsubmit="handleTambahSiswa(event)" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-3">
+            <h3 class="font-bold text-slate-900">Tambah Akun Siswa Baru</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <input id="addNisn" type="text" required placeholder="NISN" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+              <input id="addKelas" type="text" required placeholder="Kelas (XI TKJ 1)" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <input id="addNama" type="text" required placeholder="Nama Lengkap Siswa" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            <div class="grid grid-cols-2 gap-3">
+              <input id="addUser" type="text" required placeholder="Username login" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+              <input id="addPass" type="text" minlength="4" required placeholder="Password awal" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">
+              Buat Akun Siswa
+            </button>
+          </form>
+
+          <form onsubmit="handleResetPassword(event)" class="bg-white rounded-2xl shadow-sm border border-amber-200 p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">Reset Password Siswa</h3>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700">Lupa Password</span>
+            </div>
+            <p class="text-xs text-slate-500">Pilih siswa yang lupa password lalu tetapkan password baru.</p>
+            <select id="resetNisn" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></select>
+            <input id="resetPassBaru" type="text" minlength="4" required placeholder="Password baru (min. 4 karakter)"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold">
+              Simpan Password Baru
+            </button>
+          </form>
+        </div>
+
+        <!-- Tabel Data Siswa -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <h3 class="font-bold text-slate-900 mb-4">Data Tabungan Seluruh Siswa</h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                <tr>
+                  <th class="py-3 px-4">NISN</th>
+                  <th class="py-3 px-4">Username</th>
+                  <th class="py-3 px-4">Nama Lengkap</th>
+                  <th class="py-3 px-4">Kelas</th>
+                  <th class="py-3 px-4">Saldo Tabungan</th>
+                </tr>
+              </thead>
+              <tbody id="tabelSiswaGuru" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tabel Riwayat Tabungan -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <h3 class="font-bold text-slate-900 mb-4">Riwayat Mutasi Tabungan Siswa</h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                <tr>
+                  <th class="py-3 px-4">Tanggal</th>
+                  <th class="py-3 px-4">NISN</th>
+                  <th class="py-3 px-4">Nama Siswa</th>
+                  <th class="py-3 px-4">Jenis</th>
+                  <th class="py-3 px-4">Nominal</th>
+                  <th class="py-3 px-4">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="tabelTrxGuru" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tabel Kas Kelas -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <h3 class="font-bold text-slate-900 mb-4">Riwayat Mutasi Kas Umum Kelas</h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                <tr>
+                  <th class="py-3 px-4">Tanggal</th>
+                  <th class="py-3 px-4">Jenis</th>
+                  <th class="py-3 px-4">Nominal</th>
+                  <th class="py-3 px-4">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="tabelKasGuru" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let guruAuth = { username: '', password: '' };
+    let guruData = { siswa: [], transaksi_tabungan: [], kas_kelas: [], pengajuan_tabungan: [] };
+    let siswaAuth = { username: '', password: '' };
+    let buktiDataUrl = '';
+
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById('trxTanggal').value = today;
+    document.getElementById('kasTanggal').value = today;
+
+    const rupiah = (n) => new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0
+    }).format(Number(n || 0));
+
+    async function apiCall(action, username, password, payload = {}) {
+      const res = await fetch('/api/kasku', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, username, password, payload })
+      });
+      return res.json();
+    }
+
+    function showAlert(msg, isOk = true) {
+      const el = document.getElementById('alertBox');
+      el.className = `mb-6 rounded-2xl px-5 py-3.5 text-sm font-semibold shadow-lg ${
+        isOk
+          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+          : 'bg-rose-50 text-rose-800 border border-rose-200'
+      }`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function setRoleView(role) {
+      const isSiswa = role === 'siswa';
+      document.getElementById('viewSiswa').classList.toggle('hidden', !isSiswa);
+      document.getElementById('viewGuru').classList.toggle('hidden', isSiswa);
+      document.getElementById('tabSiswa').className = `px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
+        isSiswa ? 'bg-indigo-600 text-white shadow' : 'text-slate-300 hover:text-white'
+      }`;
+      document.getElementById('tabGuru').className = `px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
+        !isSiswa ? 'bg-emerald-600 text-white shadow' : 'text-slate-300 hover:text-white'
+      }`;
+      document.getElementById('alertBox').classList.add('hidden');
+    }
+
+    function salinTujuanTransfer(elementId) {
+      const teks = document.getElementById(elementId)?.textContent.trim();
+      if (!teks) return;
+      navigator.clipboard?.writeText(teks).then(() => showAlert('Nomor tujuan disalin: ' + teks, true));
+    }
+
+    function renderBuktiLink(val) {
+      const str = String(val || '').trim();
+      if (!str) return '-';
+      return `<a href="${str}" target="_blank" rel="noopener" class="text-indigo-600 underline font-semibold">Lihat Bukti</a>`;
+    }
+
+    function renderDashboardSiswa(res) {
+      document.getElementById('swOutNama').textContent = res.siswa.nama_lengkap;
+      document.getElementById('swOutMeta').textContent = `@${res.siswa.username} · NISN ${res.siswa.nisn} · ${res.siswa.kelas}`;
+      document.getElementById('swOutSaldo').textContent = rupiah(res.siswa.saldo_tabungan);
+
+      const rows = res.pengajuan || [];
+      document.getElementById('swOutPengajuan').innerHTML = rows.length
+        ? rows.map((p) => {
+            const statusLower = String(p.status || '').toLowerCase();
+            const badgeClass =
+              statusLower === 'disetujui'
+                ? 'bg-emerald-50 text-emerald-700'
+                : statusLower === 'ditolak'
+                ? 'bg-rose-50 text-rose-700'
+                : 'bg-amber-50 text-amber-700';
+            const aksiHapus =
+              statusLower === 'ditolak'
+                ? `<button type="button" onclick="hapusAjuanTertolak('${p.id_pengajuan}')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">Hapus</button>`
+                : '<span class="text-xs text-slate-400">-</span>';
+            return `
+              <tr>
+                <td class="py-3 px-4 whitespace-nowrap">${String(p.tanggal_ajukan || '').slice(0, 10)}</td>
+                <td class="py-3 px-4 font-bold whitespace-nowrap">${rupiah(p.nominal)}</td>
+                <td class="py-3 px-4">${renderBuktiLink(p.link_bukti)}</td>
+                <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase ${badgeClass}">${p.status}</span></td>
+                <td class="py-3 px-4 text-slate-600">${p.catatan_guru || '-'}</td>
+                <td class="py-3 px-4">${aksiHapus}</td>
+              </tr>`;
+          }).join('')
+        : '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada pengajuan transfer.</td></tr>';
+
+      const trx = res.riwayat || [];
+      document.getElementById('swOutRiwayat').innerHTML = trx.length
+        ? trx.map((r) => `
+            <tr>
+              <td class="py-3 px-4 whitespace-nowrap">${r.tanggal}</td>
+              <td class="py-3 px-4 font-bold ${r.jenis === 'setor' ? 'text-emerald-600' : 'text-rose-600'}">${String(r.jenis).toUpperCase()}</td>
+              <td class="py-3 px-4 font-bold whitespace-nowrap">${rupiah(r.nominal)}</td>
+              <td class="py-3 px-4 text-slate-600">${r.keterangan || '-'}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada riwayat transaksi tabungan.</td></tr>';
+    }
+
+    async function segarkanDataSiswa() {
+      const res = await apiCall('loginSiswa', siswaAuth.username, siswaAuth.password);
+      if (res.ok) renderDashboardSiswa(res);
+    }
+
+    async function handleLoginSiswa(e) {
+      e.preventDefault();
+      const u = document.getElementById('swUser').value.trim();
+      const p = document.getElementById('swPass').value;
+      const res = await apiCall('loginSiswa', u, p);
+      if (!res.ok) return showAlert(res.message, false);
+
+      siswaAuth = { username: u, password: p };
+      document.getElementById('alertBox').classList.add('hidden');
+      document.getElementById('siswaLoginCard').classList.add('hidden');
+      document.getElementById('siswaDashboard').classList.remove('hidden');
+      renderDashboardSiswa(res);
+      document.getElementById('swPass').value = '';
+    }
+
+    function logoutSiswa() {
+      siswaAuth = { username: '', password: '' };
+      buktiDataUrl = '';
+      document.getElementById('siswaDashboard').classList.add('hidden');
+      document.getElementById('siswaLoginCard').classList.remove('hidden');
+      document.getElementById('swUser').value = '';
+    }
+
+    function handlePilihBukti(e) {
+      const file = e.target.files?.[0];
+      const img = document.getElementById('previewBuktiSiswa');
+      buktiDataUrl = '';
+      if (!file) return img.classList.add('hidden');
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const temp = new Image();
+        temp.onload = () => {
+          const maxW = 900;
+          let w = temp.width;
+          let h = temp.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(temp, 0, 0, w, h);
+          buktiDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          img.src = buktiDataUrl;
+          img.classList.remove('hidden');
+        };
+        temp.src = String(ev.target.result || '');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleAjukanSetor(e) {
+      e.preventDefault();
+      if (!buktiDataUrl) return showAlert('Pilih gambar bukti transfer terlebih dahulu.', false);
+      const res = await apiCall('ajukanSetor', siswaAuth.username, siswaAuth.password, {
+        nominal: Number(document.getElementById('ajukanNominal').value),
+        keterangan: document.getElementById('ajukanKeterangan').value.trim(),
+        link_bukti: buktiDataUrl
+      });
+      showAlert(res.message, res.ok);
+      if (res.ok) {
+        document.getElementById('ajukanNominal').value = '';
+        document.getElementById('ajukanKeterangan').value = '';
+        document.getElementById('ajukanFileBukti').value = '';
+        document.getElementById('previewBuktiSiswa').classList.add('hidden');
+        buktiDataUrl = '';
+        segarkanDataSiswa();
+      }
+    }
+
+    async function hapusAjuanTertolak(idPengajuan) {
+      if (!confirm('Hapus daftar ajuan yang ditolak ini?')) return;
+      const res = await apiCall('hapusAjuanTertolak', siswaAuth.username, siswaAuth.password, {
+        id_pengajuan: idPengajuan
+      });
+      showAlert(res.message, res.ok);
+      if (res.ok) segarkanDataSiswa();
+    }
+
+    async function handleUbahPasswordSiswa(e) {
+      e.preventDefault();
+      const passLama = document.getElementById('swPassLama').value;
+      const passBaru = document.getElementById('swPassBaru').value;
+      const konf = document.getElementById('swPassKonfirmasi').value;
+      if (passBaru !== konf) return showAlert('Konfirmasi password baru tidak cocok.', false);
+
+      const res = await apiCall('ubahPasswordSiswa', siswaAuth.username, passLama, {
+        password_baru: passBaru
+      });
+      showAlert(res.message, res.ok);
+      if (res.ok) {
+        siswaAuth.password = passBaru;
+        document.getElementById('swPassLama').value = '';
+        document.getElementById('swPassBaru').value = '';
+        document.getElementById('swPassKonfirmasi').value = '';
+      }
+    }
+
+    /* ==================== GURU ==================== */
+    async function handleLoginGuru(e) {
+      e.preventDefault();
+      guruAuth = {
+        username: document.getElementById('grUser').value.trim(),
+        password: document.getElementById('grPass').value
+      };
+      muatDashboardGuru(true);
+    }
+
+    async function muatDashboardGuru(fromLogin = false) {
+      const res = await apiCall('getDataGuru', guruAuth.username, guruAuth.password);
+      if (!res.ok) return showAlert(res.message, false);
+
+      guruData = res;
+      if (fromLogin) document.getElementById('alertBox').classList.add('hidden');
+      document.getElementById('guruLoginCard').classList.add('hidden');
+      document.getElementById('guruDashboard').classList.remove('hidden');
+      document.getElementById('grOutNama').textContent = `${res.guru.nama_lengkap} (@${res.guru.username})`;
+
+      const totalTabungan = res.siswa.reduce((acc, s) => acc + Number(s.saldo_tabungan || 0), 0);
+      const saldoKas = res.kas_kelas.reduce((acc, k) => acc + (k.jenis === 'masuk' ? Number(k.nominal) : -Number(k.nominal)), 0);
+
+      document.getElementById('statTotalTabungan').textContent = rupiah(totalTabungan);
+      document.getElementById('statSaldoKas').textContent = rupiah(saldoKas);
+      document.getElementById('statJumlahSiswa').textContent = res.siswa.length;
+
+      const opsiSiswa = res.siswa
+        .map((s) => `<option value="${s.nisn}">${s.nisn} — ${s.nama_lengkap} (${rupiah(s.saldo_tabungan)})</option>`)
+        .join('');
+      document.getElementById('trxNisn').innerHTML = opsiSiswa;
+      document.getElementById('resetNisn').innerHTML = opsiSiswa;
+
+      const pengajuan = res.pengajuan_tabungan || [];
+      document.getElementById('tabelPengajuanGuru').innerHTML = pengajuan.length
+        ? pengajuan.map((p) => {
+            const badgeClass =
+              p.status === 'disetujui'
+                ? 'bg-emerald-50 text-emerald-700'
+                : p.status === 'ditolak'
+                ? 'bg-rose-50 text-rose-700'
+                : 'bg-amber-50 text-amber-700';
+            const aksiHtml =
+              p.status === 'menunggu'
+                ? `<div class="flex gap-1.5">
+                    <button type="button" onclick="prosesPengajuanGuru('${p.id_pengajuan}', 'setujui')"
+                      class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">Setujui</button>
+                    <button type="button" onclick="prosesPengajuanGuru('${p.id_pengajuan}', 'tolak')"
+                      class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700">Tolak</button>
+                  </div>`
+                : `<span class="text-xs text-slate-400">${p.catatan_guru || 'Selesai'}</span>`;
+            return `
+              <tr>
+                <td class="py-3 px-4 whitespace-nowrap">${String(p.tanggal_ajukan || '').slice(0, 10)}</td>
+                <td class="py-3 px-4 font-semibold text-slate-900">${p.nama_lengkap} <span class="text-xs text-slate-400 font-normal">(${p.kelas})</span></td>
+                <td class="py-3 px-4 font-bold text-indigo-600 whitespace-nowrap">${rupiah(p.nominal)}</td>
+                <td class="py-3 px-4 text-slate-600">${p.keterangan || '-'}</td>
+                <td class="py-3 px-4">${renderBuktiLink(p.link_bukti)}</td>
+                <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase ${badgeClass}">${p.status}</span></td>
+                <td class="py-3 px-4">${aksiHtml}</td>
+              </tr>`;
+          }).join('')
+        : '<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada pengajuan transfer dari siswa.</td></tr>';
+
+      document.getElementById('tabelSiswaGuru').innerHTML = res.siswa.length
+        ? res.siswa.map((s) => `
+            <tr>
+              <td class="py-3 px-4 font-mono text-xs">${s.nisn}</td>
+              <td class="py-3 px-4 font-mono text-xs">@${s.username}</td>
+              <td class="py-3 px-4 font-semibold text-slate-900">${s.nama_lengkap}</td>
+              <td class="py-3 px-4 text-slate-600">${s.kelas}</td>
+              <td class="py-3 px-4 font-bold text-indigo-600">${rupiah(s.saldo_tabungan)}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data siswa.</td></tr>';
+
+      document.getElementById('tabelTrxGuru').innerHTML = res.transaksi_tabungan.length
+        ? res.transaksi_tabungan.map((t) => `
+            <tr>
+              <td class="py-3 px-4 whitespace-nowrap">${t.tanggal}</td>
+              <td class="py-3 px-4 font-mono text-xs">${t.nisn}</td>
+              <td class="py-3 px-4 font-medium">${t.nama_lengkap}</td>
+              <td class="py-3 px-4 font-bold ${t.jenis === 'setor' ? 'text-emerald-600' : 'text-rose-600'}">${t.jenis.toUpperCase()}</td>
+              <td class="py-3 px-4 font-bold">${rupiah(t.nominal)}</td>
+              <td class="py-3 px-4 text-slate-600">${t.keterangan || '-'}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada mutasi tabungan.</td></tr>';
+
+      document.getElementById('tabelKasGuru').innerHTML = res.kas_kelas.length
+        ? res.kas_kelas.map((k) => `
+            <tr>
+              <td class="py-3 px-4 whitespace-nowrap">${k.tanggal}</td>
+              <td class="py-3 px-4 font-bold ${k.jenis === 'masuk' ? 'text-emerald-600' : 'text-rose-600'}">${k.jenis.toUpperCase()}</td>
+              <td class="py-3 px-4 font-bold">${rupiah(k.nominal)}</td>
+              <td class="py-3 px-4 text-slate-600">${k.keterangan || '-'}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada mutasi kas kelas.</td></tr>';
+    }
+
+    async function prosesPengajuanGuru(idPengajuan, keputusan) {
+      const catatan = prompt(keputusan === 'setujui' ? 'Catatan persetujuan (opsional):' : 'Alasan penolakan:');
+      if (catatan === null) return;
+      const res = await apiCall('prosesPengajuan', guruAuth.username, guruAuth.password, {
+        id_pengajuan: idPengajuan,
+        keputusan,
+        catatan_guru: catatan
+      });
+      showAlert(res.message, res.ok);
+      if (res.ok) muatDashboardGuru(false);
+    }
+
+    async function handleResetSemuaDataGuru() {
+      if (!confirm('PERINGATAN: Hapus SELURUH data siswa, tabungan, kas kelas, dan pengajuan transfer?')) return;
+      const konf = prompt('Ketik RESET untuk mengonfirmasi:');
+      if (String(konf || '').trim().toUpperCase() !== 'RESET') {
+        return showAlert('Reset dibatalkan.', false);
+      }
+      const res = await apiCall('resetSemuaData', guruAuth.username, guruAuth.password);
+      showAlert(res.message, res.ok);
+      if (res.ok) muatDashboardGuru(false);
+    }
+
+    function logoutGuru() {
+      guruAuth = { username: '', password: '' };
+      document.getElementById('guruDashboard').classList.add('hidden');
+      document.getElementById('guruLoginCard').classList.remove('hidden');
+      document.getElementById('grPass').value = '';
+    }
+
+    function unduhTemplateBatchCsv() {
+      const isi = [
+        'nisn,username,password,nama_lengkap,kelas,saldo_awal',
+        '0081112234,siti.aisyah,siswa123,Siti Aisyah,XI TKJ 1,20000',
+        '0081112235,andi.pratama,siswa123,Andi Pratama,XI TKJ 1,0'
+      ].join('\n');
+      const blob = new Blob(['\uFEFF' + isi], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'template_akun_siswa.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function bacaFileCsvBatch(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('batchCsvText').value = String(ev.target.result || '');
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    async function handleImportBatch(e) {
+      e.preventDefault();
+      const raw = document.getElementById('batchCsvText').value.trim();
+      const lines = raw.split(/\r?\n/).filter((l) => l.trim());
+      if (lines.length < 2) return showAlert('Sertakan header dan minimal 1 baris siswa.', false);
+
+      const sep = lines[0].includes('\t') ? '\t' : lines[0].includes(';') ? ';' : ',';
+      const headers = lines[0].split(sep).map((h) => h.trim().toLowerCase());
+      const rows = lines.slice(1).map((line) => {
+        const cols = line.split(sep).map((c) => c.trim());
+        const obj = {};
+        headers.forEach((h, idx) => (obj[h] = cols[idx] || ''));
+        return obj;
+      });
+
+      const res = await apiCall('importSiswaBatch', guruAuth.username, guruAuth.password, { rows });
+      showAlert(res.message, res.ok);
+      if (res.ok) {
+        document.getElementById('batchCsvText').value = '';
+        muatDashboardGuru(false);
+      }
+    }
+
+    async function handleTransaksiTabungan(e) {
+      e.preventDefault();
+      const res = await apiCall('transaksiTabungan', guruAuth.username, guruAuth.password, {
+        nisn: document.getElementById('trxNisn').value,
+        jenis: document.getElementById('trxJenis').value,
+        nominal: Number(document.getElementById('trxNominal').value),
+        tanggal: document.getElementById('trxTanggal').value,
+        keterangan: document.getElementById('trxKeterangan').value.trim()
+      });
+      showAlert(res.message, res.ok);
+      if (res.ok) {
+        document.getElementById('trxNominal').value = '';
+        document.getElementById('trxKeterangan').value = '';
+        muatDashboardGuru(false);
+      }
+    }
+
+    async function handleKasKelas(e) {
+      e.preventDefault();
+      const res = await apiCall('kasKelas', guruAuth.username, guruAuth.password, {
+        jenis: document.getElementById('kasJenis').value,
+        nominal: Number(document.getElementById('kasNominal').value),
+        tanggal: document.getElementById('kasTanggal').value,
+        keterangan: document.getElementById('kasKeterangan').value.trim()
+      });
+      showAlert(res.message, res.ok);
+      if (res.ok) {
+        document.getElementById('kasNominal').value = '';
+        document.getElementById('kasKeterangan').value = '';
+        muatDashboardGuru(false);
+      }
+    }
+
+    async function handleTambahSiswa(e) {
+      e.preventDefault();
+      const res = await apiCall('tambahSiswa', guruAuth.username, guruAuth.password, {
+        nisn: document.getElementById('addNisn').value.trim(),
+        kelas: document.getElementById('addKelas').value.trim(),
+        nama_lengkap: document.getElementById('addNama').value.trim(),
+        username: document.getElementById('addUser').value.trim(),
+        password: document.getElementById('addPass').value
+      });
+      showAlert(res.message, res.ok);
+      if (res.ok) {
+        document.getElementById('addNisn').value = '';
+        document.getElementById('addKelas').value = '';
+        document.getElementById('addNama').value = '';
+        document.getElementById('addUser').value = '';
+        document.getElementById('addPass').value = '';
+        muatDashboardGuru(false);
+      }
+    }
+
+    async function handleResetPassword(e) {
+      e.preventDefault();
+      const res = await apiCall('resetPasswordSiswa', guruAuth.username, guruAuth.password, {
+        nisn: document.getElementById('resetNisn').value,
+        password_baru: document.getElementById('resetPassBaru').value
+      });
+      showAlert(res.message, res.ok);
+      if (res.ok) document.getElementById('resetPassBaru').value = '';
+    }
+
+    function downloadCsv(filename, headers, rows) {
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [headers.map(esc).join(','), ...rows.map((r) => r.map(esc).join(','))].join('\r\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSaldoSiswaCsv() {
+      downloadCsv(`saldo_tabungan_siswa_${today}.csv`, ['nisn', 'username', 'nama_lengkap', 'kelas', 'saldo_tabungan'],
+        guruData.siswa.map((s) => [s.nisn, s.username, s.nama_lengkap, s.kelas, s.saldo_tabungan]));
+    }
+
+    function exportRiwayatTabunganCsv() {
+      downloadCsv(`riwayat_tabungan_siswa_${today}.csv`, ['tanggal', 'nisn', 'nama_lengkap', 'kelas', 'jenis', 'nominal', 'keterangan'],
+        guruData.transaksi_tabungan.map((t) => [t.tanggal, t.nisn, t.nama_lengkap, t.kelas, t.jenis, t.nominal, t.keterangan]));
+    }
+
+    function exportKasKelasCsv() {
+      downloadCsv(`riwayat_kas_kelas_${today}.csv`, ['tanggal', 'jenis', 'nominal', 'keterangan'],
+        guruData.kas_kelas.map((k) => [k.tanggal, k.jenis, k.nominal, k.keterangan]));
+    }
+
+    document.getElementById('tabSiswa').addEventListener('click', () => setRoleView('siswa'));
+    document.getElementById('tabGuru').addEventListener('click', () => setRoleView('guru'));
+  </script>
+</body>
+</html>
