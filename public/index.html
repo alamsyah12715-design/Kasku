@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KasKu — Kas Kelas & Tabungan Siswa</title>
+  <title>KasKu — Kas Kelas &amp; Tabungan Siswa</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,14 +25,14 @@
         <p class="text-sm text-slate-300 mt-1">Transparansi saldo tabungan pribadi untuk siswa dan kendali kas lengkap untuk guru.</p>
       </div>
 
-      <div class="inline-flex p-1.5 rounded-2xl bg-slate-800/90 border border-slate-700 self-start md:self-auto">
-        <button id="tabSiswa" type="button"
-          class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow transition">
-          Portal Siswa
+      <div class="flex items-center gap-2 self-start md:self-auto">
+        <button id="btnBukaLoginGuru" type="button" onclick="bukaPanelLoginGuru()"
+          class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-200 border border-emerald-400/30 transition">
+          Login Guru
         </button>
-        <button id="tabGuru" type="button"
-          class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white transition">
-          Panel Guru
+        <button id="btnKembaliSiswa" type="button" onclick="kembaliKePortalSiswa()"
+          class="hidden px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          Portal Siswa
         </button>
       </div>
     </div>
@@ -73,6 +73,14 @@
             Lihat Tabungan Saya
           </button>
         </form>
+
+        <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Akses pengelola kelas?</span>
+          <button type="button" onclick="bukaPanelLoginGuru()"
+            class="font-bold text-emerald-700 hover:text-emerald-800 underline underline-offset-2">
+            Login Guru →
+          </button>
+        </div>
       </div>
 
       <div id="siswaDashboard" class="hidden space-y-6">
@@ -268,6 +276,14 @@
             Masuk Dashboard Guru
           </button>
         </form>
+
+        <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Bukan akun guru?</span>
+          <button type="button" onclick="kembaliKePortalSiswa()"
+            class="font-bold text-indigo-600 hover:text-indigo-700 underline underline-offset-2">
+            ← Kembali ke Login Siswa
+          </button>
+        </div>
       </div>
 
       <div id="guruDashboard" class="hidden space-y-6">
@@ -584,13 +600,24 @@
       const isSiswa = role === 'siswa';
       document.getElementById('viewSiswa').classList.toggle('hidden', !isSiswa);
       document.getElementById('viewGuru').classList.toggle('hidden', isSiswa);
-      document.getElementById('tabSiswa').className = `px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
-        isSiswa ? 'bg-indigo-600 text-white shadow' : 'text-slate-300 hover:text-white'
-      }`;
-      document.getElementById('tabGuru').className = `px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
-        !isSiswa ? 'bg-emerald-600 text-white shadow' : 'text-slate-300 hover:text-white'
-      }`;
+      document.getElementById('btnBukaLoginGuru').classList.toggle('hidden', !isSiswa);
+      document.getElementById('btnKembaliSiswa').classList.toggle('hidden', isSiswa);
       document.getElementById('alertBox').classList.add('hidden');
+    }
+
+    function bukaPanelLoginGuru() {
+      setRoleView('guru');
+      document.getElementById('guruLoginCard').classList.remove('hidden');
+      document.getElementById('guruDashboard').classList.add('hidden');
+      setTimeout(() => document.getElementById('grUser')?.focus(), 50);
+    }
+
+    function kembaliKePortalSiswa() {
+      setRoleView('siswa');
+      if (!siswaAuth.username) {
+        document.getElementById('siswaLoginCard').classList.remove('hidden');
+        document.getElementById('siswaDashboard').classList.add('hidden');
+      }
     }
 
     function salinTujuanTransfer(elementId) {
@@ -1145,9 +1172,6 @@
       downloadCsv(`riwayat_kas_kelas_${today}.csv`, ['tanggal', 'jenis', 'nominal', 'keterangan'],
         guruData.kas_kelas.map((k) => [k.tanggal, k.jenis, k.nominal, k.keterangan]));
     }
-
-    document.getElementById('tabSiswa').addEventListener('click', () => setRoleView('siswa'));
-    document.getElementById('tabGuru').addEventListener('click', () => setRoleView('guru'));
   </script>
 </body>
 </html>
