@@ -53,9 +53,16 @@
     <!-- ==================== PORTAL SISWA ==================== -->
     <section id="viewSiswa">
       <div id="siswaLoginCard" class="max-w-md mx-auto bg-white rounded-3xl shadow-xl border border-slate-200/80 p-7 md:p-8">
-        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-extrabold text-lg mb-4">S</div>
-        <h2 class="text-xl font-bold text-slate-900">Masuk sebagai Siswa</h2>
-        <p class="text-sm text-slate-500 mt-1 mb-6">Lihat saldo tabungan pribadi Anda, ajukan setor dengan bukti transfer, atau ubah password.</p>
+        <div class="flex flex-col items-center text-center mb-6">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20 mb-4">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+              <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+            </svg>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900">Masuk sebagai Siswa</h2>
+          <p class="text-sm text-slate-500 mt-1">Lihat saldo tabungan pribadi Anda, ajukan setor dengan bukti transfer, atau ubah password.</p>
+        </div>
 
         <form onsubmit="handleLoginSiswa(event)" class="space-y-4">
           <div>
@@ -256,9 +263,17 @@
     <!-- ==================== PANEL GURU ==================== -->
     <section id="viewGuru" class="hidden">
       <div id="guruLoginCard" class="max-w-md mx-auto bg-white rounded-3xl shadow-xl border border-slate-200/80 p-7 md:p-8">
-        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-extrabold text-lg mb-4">G</div>
-        <h2 class="text-xl font-bold text-slate-900">Masuk sebagai Guru</h2>
-        <p class="text-sm text-slate-500 mt-1 mb-6">Akses penuh untuk melihat seluruh tabungan siswa, menyetujui bukti transfer, dan mengelola kas kelas.</p>
+        <div class="flex flex-col items-center text-center mb-6">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20 mb-4">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+              <path d="M8 7h8" />
+              <path d="M8 11h6" />
+            </svg>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900">Masuk sebagai Guru</h2>
+          <p class="text-sm text-slate-500 mt-1">Akses penuh untuk melihat seluruh tabungan siswa, menyetujui bukti transfer, dan mengelola kas kelas.</p>
+        </div>
 
         <form onsubmit="handleLoginGuru(event)" class="space-y-4">
           <div>
