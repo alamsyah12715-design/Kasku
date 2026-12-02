@@ -73,39 +73,44 @@ export default async function handler(req, res) {
 
   const verifikasiGuru = async (username, password) => {
     const u = String(username || '').trim().toLowerCase();
-    const p = String(password || '');
+    const p = String(password || '').trim();
     if (!u || !p) return null;
 
     if (!pakaiDatabaseOnline) {
       return (
         globalStore.guru.find(
-          (g) => g.username.toLowerCase() === u && Number(g.aktif) === 1 && String(g.password_hash) === p
+          (g) =>
+            String(g.username || '').trim().toLowerCase() === u &&
+            Number(g.aktif) === 1 &&
+            String(g.password_hash || '').trim() === p
         ) || null
       );
     }
 
     const rows = await sbFetch(`guru?username=eq.${encodeURIComponent(u)}&aktif=eq.1&select=*`);
     const guru = Array.isArray(rows) ? rows[0] : null;
-    if (!guru || String(guru.password_hash) !== p) return null;
+    if (!guru || String(guru.password_hash || '').trim() !== p) return null;
     return guru;
   };
 
   const verifikasiSiswa = async (username, password) => {
     const u = String(username || '').trim().toLowerCase();
-    const p = String(password || '');
+    const p = String(password || '').trim();
     if (!u || !p) return null;
 
     if (!pakaiDatabaseOnline) {
       return (
         globalStore.siswa.find(
-          (s) => s.username.toLowerCase() === u && String(s.password_hash) === p
+          (s) =>
+            String(s.username || '').trim().toLowerCase() === u &&
+            String(s.password_hash || '').trim() === p
         ) || null
       );
     }
 
     const rows = await sbFetch(`siswa?username=eq.${encodeURIComponent(u)}&select=*`);
     const siswa = Array.isArray(rows) ? rows[0] : null;
-    if (!siswa || String(siswa.password_hash) !== p) return null;
+    if (!siswa || String(siswa.password_hash || '').trim() !== p) return null;
     return siswa;
   };
 
@@ -220,7 +225,7 @@ export default async function handler(req, res) {
 
       const passwordBaru = String((payload && payload.password_baru) || '').trim();
       if (passwordBaru.length < 4) return res.status(200).json({ ok: false, message: 'Password baru minimal 4 karakter.' });
-      if (passwordBaru === String(password)) {
+      if (passwordBaru === String(password).trim()) {
         return res.status(200).json({ ok: false, message: 'Password baru tidak boleh sama dengan password lama.' });
       }
 
