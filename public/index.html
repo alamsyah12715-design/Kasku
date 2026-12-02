@@ -19,9 +19,9 @@
       <div>
         <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 mb-3">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-         SMKN 1 Simpang Empat Banjar
+          SMKN 1 Simpang Empat Banjar
         </span>
-        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">KasKu — Kas Kelas & Tabungan Siswa</h1>
+        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">KasKu — Kas Kelas &amp; Tabungan Siswa</h1>
         <p class="text-sm text-slate-300 mt-1">Transparansi saldo tabungan pribadi untuk siswa dan kendali kas lengkap untuk guru.</p>
       </div>
 
@@ -40,6 +40,14 @@
 
   <!-- Main Content -->
   <main class="max-w-6xl mx-auto px-4 -mt-16 pb-16">
+    <div id="statusBanner" class="hidden mb-4 rounded-2xl px-5 py-3 text-xs font-bold bg-indigo-950/95 text-indigo-100 border border-indigo-500/40 shadow-lg flex items-center gap-3">
+      <svg class="animate-spin h-4 w-4 text-indigo-300 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+      </svg>
+      <span id="statusBannerText">Tunggu, sedang memproses data...</span>
+    </div>
+
     <div id="alertBox" class="hidden mb-6 rounded-2xl px-5 py-3.5 text-sm font-semibold shadow-lg"></div>
 
     <!-- ==================== PORTAL SISWA ==================== -->
@@ -218,7 +226,7 @@
 
           <!-- Riwayat Pribadi -->
           <div class="mt-8">
-            <h3 class="text-base font-bold text-slate-900 mb-3">Riwayat Setoran & Penarikan Saya</h3>
+            <h3 class="text-base font-bold text-slate-900 mb-3">Riwayat Setoran &amp; Penarikan Saya</h3>
             <div class="overflow-x-auto rounded-2xl border border-slate-200">
               <table class="w-full text-sm text-left">
                 <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
@@ -379,7 +387,7 @@
             <input id="trxTanggal" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
             <input id="trxKeterangan" type="text" placeholder="Keterangan (opsional)"
               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+            <button id="btnSimpanTrx" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
               Simpan Transaksi Tabungan
             </button>
           </form>
@@ -397,7 +405,7 @@
             <input id="kasTanggal" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
             <input id="kasKeterangan" type="text" required placeholder="Keperluan kas kelas (contoh: Beli spidol)"
               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+            <button id="btnSimpanKas" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
               Simpan Mutasi Kas Kelas
             </button>
           </form>
@@ -413,7 +421,7 @@
               <input id="addUser" type="text" required placeholder="Username login" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
               <input id="addPass" type="text" minlength="4" required placeholder="Password awal" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
             </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">
+            <button id="btnTambahSiswa" type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">
               Buat Akun Siswa
             </button>
           </form>
@@ -427,7 +435,7 @@
             <select id="resetNisn" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></select>
             <input id="resetPassBaru" type="text" minlength="4" required placeholder="Password baru (min. 4 karakter)"
               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold">
+            <button id="btnResetPassSiswa" type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold">
               Simpan Password Baru
             </button>
           </form>
@@ -509,13 +517,56 @@
       maximumFractionDigits: 0
     }).format(Number(n || 0));
 
+    function setButtonLoading(buttonId, isLoading, loadingText = 'Tunggu, sedang memproses...') {
+      const btn = document.getElementById(buttonId);
+      if (!btn) return;
+      if (isLoading) {
+        if (!btn.dataset.originalHtml) {
+          btn.dataset.originalHtml = btn.innerHTML;
+        }
+        btn.disabled = true;
+        btn.classList.add('opacity-75', 'cursor-not-allowed');
+        btn.innerHTML = `
+          <span class="inline-flex items-center justify-center gap-2">
+            <svg class="animate-spin h-4 w-4 text-current" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+            <span>${loadingText}</span>
+          </span>`;
+      } else {
+        btn.disabled = false;
+        btn.classList.remove('opacity-75', 'cursor-not-allowed');
+        if (btn.dataset.originalHtml) {
+          btn.innerHTML = btn.dataset.originalHtml;
+        }
+      }
+    }
+
+    function setBusyStatus(isBusy, text = 'Tunggu, sedang memproses data...') {
+      const banner = document.getElementById('statusBanner');
+      const label = document.getElementById('statusBannerText');
+      if (!banner || !label) return;
+      if (isBusy) {
+        label.textContent = text;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
     async function apiCall(action, username, password, payload = {}) {
       const res = await fetch('/api/kasku', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, username, password, payload })
       });
-      return res.json();
+      const rawText = await res.text();
+      try {
+        return JSON.parse(rawText);
+      } catch (_) {
+        return { ok: false, message: rawText || `Gagal menghubungi server (${res.status}).` };
+      }
     }
 
     function showAlert(msg, isOk = true) {
@@ -599,23 +650,41 @@
     }
 
     async function segarkanDataSiswa() {
-      const res = await apiCall('loginSiswa', siswaAuth.username, siswaAuth.password);
-      if (res.ok) renderDashboardSiswa(res);
+      setBusyStatus(true, 'Tunggu, memperbarui data tabungan siswa...');
+      try {
+        const res = await apiCall('loginSiswa', siswaAuth.username, siswaAuth.password);
+        if (res.ok) renderDashboardSiswa(res);
+      } finally {
+        setBusyStatus(false);
+      }
     }
 
     async function handleLoginSiswa(e) {
       e.preventDefault();
       const u = document.getElementById('swUser').value.trim();
       const p = document.getElementById('swPass').value;
-      const res = await apiCall('loginSiswa', u, p);
-      if (!res.ok) return showAlert(res.message, false);
 
-      siswaAuth = { username: u, password: p };
-      document.getElementById('alertBox').classList.add('hidden');
-      document.getElementById('siswaLoginCard').classList.add('hidden');
-      document.getElementById('siswaDashboard').classList.remove('hidden');
-      renderDashboardSiswa(res);
-      document.getElementById('swPass').value = '';
+      setButtonLoading('btnLoginSiswa', true, 'Tunggu, memverifikasi akun siswa...');
+      setBusyStatus(true, 'Tunggu, memeriksa kredensial akun siswa...');
+      try {
+        const res = await apiCall('loginSiswa', u, p);
+        if (!res.ok) {
+          showAlert(res.message, false);
+          return;
+        }
+
+        siswaAuth = { username: u, password: p };
+        document.getElementById('alertBox').classList.add('hidden');
+        document.getElementById('siswaLoginCard').classList.add('hidden');
+        document.getElementById('siswaDashboard').classList.remove('hidden');
+        renderDashboardSiswa(res);
+        document.getElementById('swPass').value = '';
+      } catch (err) {
+        showAlert('Terjadi gangguan koneksi saat login: ' + err.message, false);
+      } finally {
+        setButtonLoading('btnLoginSiswa', false);
+        setBusyStatus(false);
+      }
     }
 
     function logoutSiswa() {
@@ -636,7 +705,7 @@
       reader.onload = (ev) => {
         const temp = new Image();
         temp.onload = () => {
-          const maxW = 900;
+          const maxW = 720;
           let w = temp.width;
           let h = temp.height;
           if (w > maxW) {
@@ -647,7 +716,7 @@
           canvas.width = w;
           canvas.height = h;
           canvas.getContext('2d').drawImage(temp, 0, 0, w, h);
-          buktiDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          buktiDataUrl = canvas.toDataURL('image/jpeg', 0.65);
           img.src = buktiDataUrl;
           img.classList.remove('hidden');
         };
@@ -659,29 +728,47 @@
     async function handleAjukanSetor(e) {
       e.preventDefault();
       if (!buktiDataUrl) return showAlert('Pilih gambar bukti transfer terlebih dahulu.', false);
-      const res = await apiCall('ajukanSetor', siswaAuth.username, siswaAuth.password, {
-        nominal: Number(document.getElementById('ajukanNominal').value),
-        keterangan: document.getElementById('ajukanKeterangan').value.trim(),
-        link_bukti: buktiDataUrl
-      });
-      showAlert(res.message, res.ok);
-      if (res.ok) {
-        document.getElementById('ajukanNominal').value = '';
-        document.getElementById('ajukanKeterangan').value = '';
-        document.getElementById('ajukanFileBukti').value = '';
-        document.getElementById('previewBuktiSiswa').classList.add('hidden');
-        buktiDataUrl = '';
-        segarkanDataSiswa();
+
+      setButtonLoading('btnAjukanSetor', true, 'Tunggu, mengirim bukti transfer...');
+      setBusyStatus(true, 'Tunggu, mengunggah pengajuan setoran ke database...');
+      try {
+        const res = await apiCall('ajukanSetor', siswaAuth.username, siswaAuth.password, {
+          nominal: Number(document.getElementById('ajukanNominal').value),
+          keterangan: document.getElementById('ajukanKeterangan').value.trim(),
+          link_bukti: buktiDataUrl
+        });
+        showAlert(res.message, res.ok);
+        if (res.ok) {
+          document.getElementById('ajukanNominal').value = '';
+          document.getElementById('ajukanKeterangan').value = '';
+          document.getElementById('ajukanFileBukti').value = '';
+          document.getElementById('previewBuktiSiswa').classList.add('hidden');
+          buktiDataUrl = '';
+          await segarkanDataSiswa();
+        }
+      } catch (err) {
+        showAlert('Gagal mengirim pengajuan: ' + err.message, false);
+      } finally {
+        setButtonLoading('btnAjukanSetor', false);
+        setBusyStatus(false);
       }
     }
 
     async function hapusAjuanTertolak(idPengajuan) {
       if (!confirm('Hapus daftar ajuan yang ditolak ini?')) return;
-      const res = await apiCall('hapusAjuanTertolak', siswaAuth.username, siswaAuth.password, {
-        id_pengajuan: idPengajuan
-      });
-      showAlert(res.message, res.ok);
-      if (res.ok) segarkanDataSiswa();
+
+      setBusyStatus(true, 'Tunggu, menghapus ajuan tertolak...');
+      try {
+        const res = await apiCall('hapusAjuanTertolak', siswaAuth.username, siswaAuth.password, {
+          id_pengajuan: idPengajuan
+        });
+        showAlert(res.message, res.ok);
+        if (res.ok) await segarkanDataSiswa();
+      } catch (err) {
+        showAlert('Gagal menghapus ajuan: ' + err.message, false);
+      } finally {
+        setBusyStatus(false);
+      }
     }
 
     async function handleUbahPasswordSiswa(e) {
@@ -691,15 +778,24 @@
       const konf = document.getElementById('swPassKonfirmasi').value;
       if (passBaru !== konf) return showAlert('Konfirmasi password baru tidak cocok.', false);
 
-      const res = await apiCall('ubahPasswordSiswa', siswaAuth.username, passLama, {
-        password_baru: passBaru
-      });
-      showAlert(res.message, res.ok);
-      if (res.ok) {
-        siswaAuth.password = passBaru;
-        document.getElementById('swPassLama').value = '';
-        document.getElementById('swPassBaru').value = '';
-        document.getElementById('swPassKonfirmasi').value = '';
+      setButtonLoading('btnUbahPassSiswa', true, 'Tunggu, menyimpan password...');
+      setBusyStatus(true, 'Tunggu, memperbarui password akun siswa...');
+      try {
+        const res = await apiCall('ubahPasswordSiswa', siswaAuth.username, passLama, {
+          password_baru: passBaru
+        });
+        showAlert(res.message, res.ok);
+        if (res.ok) {
+          siswaAuth.password = passBaru;
+          document.getElementById('swPassLama').value = '';
+          document.getElementById('swPassBaru').value = '';
+          document.getElementById('swPassKonfirmasi').value = '';
+        }
+      } catch (err) {
+        showAlert('Gagal mengubah password: ' + err.message, false);
+      } finally {
+        setButtonLoading('btnUbahPassSiswa', false);
+        setBusyStatus(false);
       }
     }
 
@@ -710,12 +806,30 @@
         username: document.getElementById('grUser').value.trim(),
         password: document.getElementById('grPass').value
       };
-      muatDashboardGuru(true);
+
+      setButtonLoading('btnLoginGuru', true, 'Tunggu, masuk dashboard guru...');
+      setBusyStatus(true, 'Tunggu, memverifikasi akun guru dan memuat data...');
+      try {
+        await muatDashboardGuru(true);
+      } finally {
+        setButtonLoading('btnLoginGuru', false);
+        setBusyStatus(false);
+      }
     }
 
     async function muatDashboardGuru(fromLogin = false) {
-      const res = await apiCall('getDataGuru', guruAuth.username, guruAuth.password);
-      if (!res.ok) return showAlert(res.message, false);
+      let res;
+      try {
+        res = await apiCall('getDataGuru', guruAuth.username, guruAuth.password);
+      } catch (err) {
+        showAlert('Terjadi gangguan koneksi saat memuat data guru: ' + err.message, false);
+        return;
+      }
+
+      if (!res || !res.ok) {
+        showAlert((res && res.message) || 'Gagal memuat dashboard guru.', false);
+        return;
+      }
 
       guruData = res;
       if (fromLogin) document.getElementById('alertBox').classList.add('hidden');
@@ -804,13 +918,21 @@
     async function prosesPengajuanGuru(idPengajuan, keputusan) {
       const catatan = prompt(keputusan === 'setujui' ? 'Catatan persetujuan (opsional):' : 'Alasan penolakan:');
       if (catatan === null) return;
-      const res = await apiCall('prosesPengajuan', guruAuth.username, guruAuth.password, {
-        id_pengajuan: idPengajuan,
-        keputusan,
-        catatan_guru: catatan
-      });
-      showAlert(res.message, res.ok);
-      if (res.ok) muatDashboardGuru(false);
+
+      setBusyStatus(true, keputusan === 'setujui' ? 'Tunggu, menyetujui pengajuan & memperbarui saldo...' : 'Tunggu, menolak pengajuan...');
+      try {
+        const res = await apiCall('prosesPengajuan', guruAuth.username, guruAuth.password, {
+          id_pengajuan: idPengajuan,
+          keputusan,
+          catatan_guru: catatan
+        });
+        showAlert(res.message, res.ok);
+        if (res.ok) await muatDashboardGuru(false);
+      } catch (err) {
+        showAlert('Gagal memproses pengajuan: ' + err.message, false);
+      } finally {
+        setBusyStatus(false);
+      }
     }
 
     async function handleResetSemuaDataGuru() {
@@ -819,9 +941,19 @@
       if (String(konf || '').trim().toUpperCase() !== 'RESET') {
         return showAlert('Reset dibatalkan.', false);
       }
-      const res = await apiCall('resetSemuaData', guruAuth.username, guruAuth.password);
-      showAlert(res.message, res.ok);
-      if (res.ok) muatDashboardGuru(false);
+
+      setButtonLoading('btnResetSemuaData', true, 'Tunggu, mereset data...');
+      setBusyStatus(true, 'Tunggu, menghapus seluruh data kelas dari database...');
+      try {
+        const res = await apiCall('resetSemuaData', guruAuth.username, guruAuth.password);
+        showAlert(res.message, res.ok);
+        if (res.ok) await muatDashboardGuru(false);
+      } catch (err) {
+        showAlert('Gagal mereset data: ' + err.message, false);
+      } finally {
+        setButtonLoading('btnResetSemuaData', false);
+        setBusyStatus(false);
+      }
     }
 
     function logoutGuru() {
@@ -871,75 +1003,120 @@
         return obj;
       });
 
-      const res = await apiCall('importSiswaBatch', guruAuth.username, guruAuth.password, { rows });
-      showAlert(res.message, res.ok);
-      if (res.ok) {
-        document.getElementById('batchCsvText').value = '';
-        muatDashboardGuru(false);
+      setButtonLoading('btnImportBatch', true, 'Tunggu, mengimpor data siswa...');
+      setBusyStatus(true, 'Tunggu, menyimpan daftar akun siswa ke database...');
+      try {
+        const res = await apiCall('importSiswaBatch', guruAuth.username, guruAuth.password, { rows });
+        showAlert(res.message, res.ok);
+        if (res.ok) {
+          document.getElementById('batchCsvText').value = '';
+          await muatDashboardGuru(false);
+        }
+      } catch (err) {
+        showAlert('Gagal mengimpor data siswa: ' + err.message, false);
+      } finally {
+        setButtonLoading('btnImportBatch', false);
+        setBusyStatus(false);
       }
     }
 
     async function handleTransaksiTabungan(e) {
       e.preventDefault();
-      const res = await apiCall('transaksiTabungan', guruAuth.username, guruAuth.password, {
-        nisn: document.getElementById('trxNisn').value,
-        jenis: document.getElementById('trxJenis').value,
-        nominal: Number(document.getElementById('trxNominal').value),
-        tanggal: document.getElementById('trxTanggal').value,
-        keterangan: document.getElementById('trxKeterangan').value.trim()
-      });
-      showAlert(res.message, res.ok);
-      if (res.ok) {
-        document.getElementById('trxNominal').value = '';
-        document.getElementById('trxKeterangan').value = '';
-        muatDashboardGuru(false);
+      setButtonLoading('btnSimpanTrx', true, 'Tunggu, menyimpan transaksi...');
+      setBusyStatus(true, 'Tunggu, mencatat mutasi tabungan siswa ke database...');
+      try {
+        const res = await apiCall('transaksiTabungan', guruAuth.username, guruAuth.password, {
+          nisn: document.getElementById('trxNisn').value,
+          jenis: document.getElementById('trxJenis').value,
+          nominal: Number(document.getElementById('trxNominal').value),
+          tanggal: document.getElementById('trxTanggal').value,
+          keterangan: document.getElementById('trxKeterangan').value.trim()
+        });
+        showAlert(res.message, res.ok);
+        if (res.ok) {
+          document.getElementById('trxNominal').value = '';
+          document.getElementById('trxKeterangan').value = '';
+          await muatDashboardGuru(false);
+        }
+      } catch (err) {
+        showAlert('Gagal menyimpan transaksi tabungan: ' + err.message, false);
+      } finally {
+        setButtonLoading('btnSimpanTrx', false);
+        setBusyStatus(false);
       }
     }
 
     async function handleKasKelas(e) {
       e.preventDefault();
-      const res = await apiCall('kasKelas', guruAuth.username, guruAuth.password, {
-        jenis: document.getElementById('kasJenis').value,
-        nominal: Number(document.getElementById('kasNominal').value),
-        tanggal: document.getElementById('kasTanggal').value,
-        keterangan: document.getElementById('kasKeterangan').value.trim()
-      });
-      showAlert(res.message, res.ok);
-      if (res.ok) {
-        document.getElementById('kasNominal').value = '';
-        document.getElementById('kasKeterangan').value = '';
-        muatDashboardGuru(false);
+      setButtonLoading('btnSimpanKas', true, 'Tunggu, menyimpan kas kelas...');
+      setBusyStatus(true, 'Tunggu, mencatat mutasi kas umum kelas ke database...');
+      try {
+        const res = await apiCall('kasKelas', guruAuth.username, guruAuth.password, {
+          jenis: document.getElementById('kasJenis').value,
+          nominal: Number(document.getElementById('kasNominal').value),
+          tanggal: document.getElementById('kasTanggal').value,
+          keterangan: document.getElementById('kasKeterangan').value.trim()
+        });
+        showAlert(res.message, res.ok);
+        if (res.ok) {
+          document.getElementById('kasNominal').value = '';
+          document.getElementById('kasKeterangan').value = '';
+          await muatDashboardGuru(false);
+        }
+      } catch (err) {
+        showAlert('Gagal menyimpan mutasi kas kelas: ' + err.message, false);
+      } finally {
+        setButtonLoading('btnSimpanKas', false);
+        setBusyStatus(false);
       }
     }
 
     async function handleTambahSiswa(e) {
       e.preventDefault();
-      const res = await apiCall('tambahSiswa', guruAuth.username, guruAuth.password, {
-        nisn: document.getElementById('addNisn').value.trim(),
-        kelas: document.getElementById('addKelas').value.trim(),
-        nama_lengkap: document.getElementById('addNama').value.trim(),
-        username: document.getElementById('addUser').value.trim(),
-        password: document.getElementById('addPass').value
-      });
-      showAlert(res.message, res.ok);
-      if (res.ok) {
-        document.getElementById('addNisn').value = '';
-        document.getElementById('addKelas').value = '';
-        document.getElementById('addNama').value = '';
-        document.getElementById('addUser').value = '';
-        document.getElementById('addPass').value = '';
-        muatDashboardGuru(false);
+      setButtonLoading('btnTambahSiswa', true, 'Tunggu, membuat akun...');
+      setBusyStatus(true, 'Tunggu, menambahkan akun siswa baru ke database...');
+      try {
+        const res = await apiCall('tambahSiswa', guruAuth.username, guruAuth.password, {
+          nisn: document.getElementById('addNisn').value.trim(),
+          kelas: document.getElementById('addKelas').value.trim(),
+          nama_lengkap: document.getElementById('addNama').value.trim(),
+          username: document.getElementById('addUser').value.trim(),
+          password: document.getElementById('addPass').value
+        });
+        showAlert(res.message, res.ok);
+        if (res.ok) {
+          document.getElementById('addNisn').value = '';
+          document.getElementById('addKelas').value = '';
+          document.getElementById('addNama').value = '';
+          document.getElementById('addUser').value = '';
+          document.getElementById('addPass').value = '';
+          await muatDashboardGuru(false);
+        }
+      } catch (err) {
+        showAlert('Gagal membuat akun siswa: ' + err.message, false);
+      } finally {
+        setButtonLoading('btnTambahSiswa', false);
+        setBusyStatus(false);
       }
     }
 
     async function handleResetPassword(e) {
       e.preventDefault();
-      const res = await apiCall('resetPasswordSiswa', guruAuth.username, guruAuth.password, {
-        nisn: document.getElementById('resetNisn').value,
-        password_baru: document.getElementById('resetPassBaru').value
-      });
-      showAlert(res.message, res.ok);
-      if (res.ok) document.getElementById('resetPassBaru').value = '';
+      setButtonLoading('btnResetPassSiswa', true, 'Tunggu, mereset password...');
+      setBusyStatus(true, 'Tunggu, memperbarui password akun siswa...');
+      try {
+        const res = await apiCall('resetPasswordSiswa', guruAuth.username, guruAuth.password, {
+          nisn: document.getElementById('resetNisn').value,
+          password_baru: document.getElementById('resetPassBaru').value
+        });
+        showAlert(res.message, res.ok);
+        if (res.ok) document.getElementById('resetPassBaru').value = '';
+      } catch (err) {
+        showAlert('Gagal mereset password siswa: ' + err.message, false);
+      } finally {
+        setButtonLoading('btnResetPassSiswa', false);
+        setBusyStatus(false);
+      }
     }
 
     function downloadCsv(filename, headers, rows) {
