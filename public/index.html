@@ -114,7 +114,7 @@
           <form onsubmit="handleAjukanSetor(event)" class="mt-8 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 md:p-6 space-y-4">
             <div>
               <h3 class="text-base font-bold text-slate-900">Tambah Tabungan via Bukti Transfer</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Transfer sesuai nominal lalu unggah gambar bukti transfer atau tempel tautan bukti.</p>
+              <p class="text-xs text-slate-500 mt-0.5">Transfer sesuai nominal lalu unggah gambar bukti transfer.</p>
             </div>
 
             <!-- Rekening / E-Wallet Tujuan -->
@@ -350,7 +350,7 @@
         <div class="bg-white rounded-2xl shadow-sm border border-amber-200 p-6">
           <div class="mb-4">
             <h3 class="font-bold text-slate-900">Persetujuan Bukti Transfer Tabungan Siswa</h3>
-            <p class="text-xs text-slate-500">Setujui jika uang sudah masuk rekening tabungan; saldo siswa otomatis bertambah.</p>
+            <p class="text-xs text-slate-500">Setujui jika uang sudah masuk rekening tabungan; saldo siswa otomatis bertambah dan file bukti dibersihkan.</p>
           </div>
           <div class="overflow-x-auto rounded-xl border border-slate-200">
             <table class="w-full text-sm text-left">
@@ -474,7 +474,16 @@
 
         <!-- Tabel Data Siswa -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-          <h3 class="font-bold text-slate-900 mb-4">Data Tabungan Seluruh Siswa</h3>
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-slate-900">Data Tabungan Seluruh Siswa</h3>
+              <p id="infoJumlahSiswaTampil" class="text-xs text-slate-500 mt-0.5">Menampilkan maksimal 10 data siswa.</p>
+            </div>
+            <button id="btnLihatBanyakSiswa" type="button" onclick="toggleLihatBanyakSiswa()"
+              class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 self-start sm:self-auto transition">
+              Lihat Banyak
+            </button>
+          </div>
           <div class="overflow-x-auto rounded-xl border border-slate-200">
             <table class="w-full text-sm text-left">
               <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
@@ -537,6 +546,7 @@
     let guruData = { siswa: [], transaksi_tabungan: [], kas_kelas: [], pengajuan_tabungan: [] };
     let siswaAuth = { username: '', password: '' };
     let buktiDataUrl = '';
+    let tampilkanSemuaSiswa = false;
 
     const today = new Date().toISOString().slice(0, 10);
     document.getElementById('trxTanggal').value = today;
@@ -647,6 +657,51 @@
       return `<a href="${str}" target="_blank" rel="noopener" class="text-indigo-600 underline font-semibold">Lihat Bukti</a>`;
     }
 
+    function renderTabelSiswaGuru() {
+      const semuaSiswa = guruData.siswa || [];
+      const btnLihatBanyak = document.getElementById('btnLihatBanyakSiswa');
+      const infoTampil = document.getElementById('infoJumlahSiswaTampil');
+
+      if (!semuaSiswa.length) {
+        infoTampil.textContent = 'Belum ada data siswa.';
+        btnLihatBanyak.classList.add('hidden');
+        document.getElementById('tabelSiswaGuru').innerHTML =
+          '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data siswa.</td></tr>';
+        return;
+      }
+
+      if (semuaSiswa.length > 10) {
+        btnLihatBanyak.classList.remove('hidden');
+        btnLihatBanyak.textContent = tampilkanSemuaSiswa ? 'Tampilkan 10 Data' : 'Lihat Banyak';
+      } else {
+        tampilkanSemuaSiswa = false;
+        btnLihatBanyak.classList.add('hidden');
+      }
+
+      const daftarTampil = tampilkanSemuaSiswa ? semuaSiswa : semuaSiswa.slice(0, 10);
+      infoTampil.textContent = tampilkanSemuaSiswa
+        ? `Menampilkan seluruh ${semuaSiswa.length} data siswa.`
+        : `Menampilkan ${daftarTampil.length} dari ${semuaSiswa.length} data siswa.`;
+
+      document.getElementById('tabelSiswaGuru').innerHTML = daftarTampil
+        .map(
+          (s) => `
+            <tr>
+              <td class="py-3 px-4 font-mono text-xs">${s.nisn}</td>
+              <td class="py-3 px-4 font-mono text-xs">@${s.username}</td>
+              <td class="py-3 px-4 font-semibold text-slate-900">${s.nama_lengkap}</td>
+              <td class="py-3 px-4 text-slate-600">${s.kelas}</td>
+              <td class="py-3 px-4 font-bold text-indigo-600">${rupiah(s.saldo_tabungan)}</td>
+            </tr>`
+        )
+        .join('');
+    }
+
+    function toggleLihatBanyakSiswa() {
+      tampilkanSemuaSiswa = !tampilkanSemuaSiswa;
+      renderTabelSiswaGuru();
+    }
+
     function renderDashboardSiswa(res) {
       document.getElementById('swOutNama').textContent = res.siswa.nama_lengkap;
       document.getElementById('swOutMeta').textContent = `@${res.siswa.username} · NISN ${res.siswa.nisn} · ${res.siswa.kelas}`;
@@ -747,7 +802,7 @@
       reader.onload = (ev) => {
         const temp = new Image();
         temp.onload = () => {
-          const maxW = 720;
+          const maxW = 600;
           let w = temp.width;
           let h = temp.height;
           if (w > maxW) {
@@ -758,7 +813,7 @@
           canvas.width = w;
           canvas.height = h;
           canvas.getContext('2d').drawImage(temp, 0, 0, w, h);
-          buktiDataUrl = canvas.toDataURL('image/jpeg', 0.65);
+          buktiDataUrl = canvas.toDataURL('image/jpeg', 0.55);
           img.src = buktiDataUrl;
           img.classList.remove('hidden');
         };
@@ -772,7 +827,7 @@
       if (!buktiDataUrl) return showAlert('Pilih gambar bukti transfer terlebih dahulu.', false);
 
       setButtonLoading('btnAjukanSetor', true, 'Tunggu, mengirim bukti transfer...');
-      setBusyStatus(true, 'Tunggu, mengunggah pengajuan setoran ke database...');
+      setBusyStatus(true, 'Tunggu, mengunggah bukti transfer ke storage...');
       try {
         const res = await apiCall('ajukanSetor', siswaAuth.username, siswaAuth.password, {
           nominal: Number(document.getElementById('ajukanNominal').value),
@@ -923,16 +978,7 @@
           }).join('')
         : '<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada pengajuan transfer dari siswa.</td></tr>';
 
-      document.getElementById('tabelSiswaGuru').innerHTML = res.siswa.length
-        ? res.siswa.map((s) => `
-            <tr>
-              <td class="py-3 px-4 font-mono text-xs">${s.nisn}</td>
-              <td class="py-3 px-4 font-mono text-xs">@${s.username}</td>
-              <td class="py-3 px-4 font-semibold text-slate-900">${s.nama_lengkap}</td>
-              <td class="py-3 px-4 text-slate-600">${s.kelas}</td>
-              <td class="py-3 px-4 font-bold text-indigo-600">${rupiah(s.saldo_tabungan)}</td>
-            </tr>`).join('')
-        : '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data siswa.</td></tr>';
+      renderTabelSiswaGuru();
 
       document.getElementById('tabelTrxGuru').innerHTML = res.transaksi_tabungan.length
         ? res.transaksi_tabungan.map((t) => `
@@ -961,7 +1007,7 @@
       const catatan = prompt(keputusan === 'setujui' ? 'Catatan persetujuan (opsional):' : 'Alasan penolakan:');
       if (catatan === null) return;
 
-      setBusyStatus(true, keputusan === 'setujui' ? 'Tunggu, menyetujui pengajuan & memperbarui saldo...' : 'Tunggu, menolak pengajuan...');
+      setBusyStatus(true, keputusan === 'setujui' ? 'Tunggu, menyetujui pengajuan & membersihkan file bukti...' : 'Tunggu, menolak pengajuan & membersihkan file bukti...');
       try {
         const res = await apiCall('prosesPengajuan', guruAuth.username, guruAuth.password, {
           id_pengajuan: idPengajuan,
@@ -1000,6 +1046,7 @@
 
     function logoutGuru() {
       guruAuth = { username: '', password: '' };
+      tampilkanSemuaSiswa = false;
       document.getElementById('guruDashboard').classList.add('hidden');
       document.getElementById('guruLoginCard').classList.remove('hidden');
       document.getElementById('grPass').value = '';
