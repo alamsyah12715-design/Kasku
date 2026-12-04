@@ -222,6 +222,27 @@
               <h3 class="text-base font-bold text-slate-900">Status Pengajuan Bukti Transfer Saya</h3>
               <p class="text-xs text-slate-500">Daftar ajuan berstatus <span class="font-bold text-rose-600">DITOLAK</span> dapat Anda hapus.</p>
             </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 text-sm text-slate-700">
+              <label class="inline-flex items-center gap-2 font-medium">
+                <span>Tampilkan</span>
+                <select id="selectPageSizeSwPengajuan" onchange="handleChangePageSizeSwPengajuan()"
+                  class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="10" selected>10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="all">Semua</option>
+                </select>
+                <span>data per halaman</span>
+              </label>
+
+              <label class="inline-flex items-center gap-2 font-medium">
+                <span>Cari:</span>
+                <input id="cariSwPengajuanInput" type="search" oninput="handleCariSwPengajuanInput()" placeholder="Ketik status / catatan..."
+                  class="w-full sm:w-56 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </label>
+            </div>
+
             <div class="overflow-x-auto rounded-2xl border border-slate-200">
               <table class="w-full text-sm text-left">
                 <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
@@ -237,11 +258,47 @@
                 <tbody id="swOutPengajuan" class="divide-y divide-slate-100 bg-white"></tbody>
               </table>
             </div>
+
+            <div class="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+              <span id="infoJumlahSwPengajuanTampil">Menampilkan 0 data pengajuan.</span>
+              <div id="kontrolHalamanSwPengajuan" class="hidden items-center gap-2">
+                <button id="btnPrevSwPengajuan" type="button" onclick="gantiHalamanSwPengajuan(-1)"
+                  class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">
+                  Sebelumnya
+                </button>
+                <span id="labelHalamanSwPengajuan" class="font-semibold text-slate-700">Hal 1 / 1</span>
+                <button id="btnNextSwPengajuan" type="button" onclick="gantiHalamanSwPengajuan(1)"
+                  class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">
+                  Berikutnya
+                </button>
+              </div>
+            </div>
           </div>
 
           <!-- Riwayat Pribadi -->
           <div class="mt-8">
             <h3 class="text-base font-bold text-slate-900 mb-3">Riwayat Setoran &amp; Penarikan Saya</h3>
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 text-sm text-slate-700">
+              <label class="inline-flex items-center gap-2 font-medium">
+                <span>Tampilkan</span>
+                <select id="selectPageSizeSwRiwayat" onchange="handleChangePageSizeSwRiwayat()"
+                  class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="10" selected>10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="all">Semua</option>
+                </select>
+                <span>data per halaman</span>
+              </label>
+
+              <label class="inline-flex items-center gap-2 font-medium">
+                <span>Cari:</span>
+                <input id="cariSwRiwayatInput" type="search" oninput="handleCariSwRiwayatInput()" placeholder="Ketik setor / tarik / keterangan..."
+                  class="w-full sm:w-56 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </label>
+            </div>
+
             <div class="overflow-x-auto rounded-2xl border border-slate-200">
               <table class="w-full text-sm text-left">
                 <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
@@ -254,6 +311,21 @@
                 </thead>
                 <tbody id="swOutRiwayat" class="divide-y divide-slate-100 bg-white"></tbody>
               </table>
+            </div>
+
+            <div class="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+              <span id="infoJumlahSwRiwayatTampil">Menampilkan 0 data riwayat transaksi.</span>
+              <div id="kontrolHalamanSwRiwayat" class="hidden items-center gap-2">
+                <button id="btnPrevSwRiwayat" type="button" onclick="gantiHalamanSwRiwayat(-1)"
+                  class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">
+                  Sebelumnya
+                </button>
+                <span id="labelHalamanSwRiwayat" class="font-semibold text-slate-700">Hal 1 / 1</span>
+                <button id="btnNextSwRiwayat" type="button" onclick="gantiHalamanSwRiwayat(1)"
+                  class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">
+                  Berikutnya
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -352,6 +424,27 @@
             <h3 class="font-bold text-slate-900">Persetujuan Bukti Transfer Tabungan Siswa</h3>
             <p class="text-xs text-slate-500">Setujui jika uang sudah masuk rekening tabungan; saldo siswa otomatis bertambah dan file bukti dibersihkan.</p>
           </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 text-sm text-slate-700">
+            <label class="inline-flex items-center gap-2 font-medium">
+              <span>Tampilkan</span>
+              <select id="selectPageSizePengajuan" onchange="handleChangePageSizePengajuan()"
+                class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="all">Semua</option>
+              </select>
+              <span>data per halaman</span>
+            </label>
+
+            <label class="inline-flex items-center gap-2 font-medium">
+              <span>Cari:</span>
+              <input id="cariPengajuanInput" type="search" oninput="handleCariPengajuanInput()" placeholder="Ketik nama siswa / status..."
+                class="w-full sm:w-56 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </label>
+          </div>
+
           <div class="overflow-x-auto rounded-xl border border-slate-200">
             <table class="w-full text-sm text-left">
               <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
@@ -367,6 +460,21 @@
               </thead>
               <tbody id="tabelPengajuanGuru" class="divide-y divide-slate-100"></tbody>
             </table>
+          </div>
+
+          <div class="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+            <span id="infoJumlahPengajuanTampil">Menampilkan 0 data pengajuan transfer.</span>
+            <div id="kontrolHalamanPengajuan" class="hidden items-center gap-2">
+              <button id="btnPrevPengajuan" type="button" onclick="gantiHalamanPengajuan(-1)"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">
+                Sebelumnya
+              </button>
+              <span id="labelHalamanPengajuan" class="font-semibold text-slate-700">Hal 1 / 1</span>
+              <button id="btnNextPengajuan" type="button" onclick="gantiHalamanPengajuan(1)"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">
+                Berikutnya
+              </button>
+            </div>
           </div>
         </div>
 
@@ -478,7 +586,6 @@
             <h3 class="font-bold text-slate-900">Data Tabungan Seluruh Siswa</h3>
           </div>
 
-          <!-- Kontrol Tampilkan per Halaman & Cari -->
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 text-sm text-slate-700">
             <label class="inline-flex items-center gap-2 font-medium">
               <span>Tampilkan</span>
@@ -532,7 +639,30 @@
 
         <!-- Tabel Riwayat Tabungan -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-          <h3 class="font-bold text-slate-900 mb-4">Riwayat Mutasi Tabungan Siswa</h3>
+          <div class="mb-4">
+            <h3 class="font-bold text-slate-900">Riwayat Mutasi Tabungan Siswa</h3>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 text-sm text-slate-700">
+            <label class="inline-flex items-center gap-2 font-medium">
+              <span>Tampilkan</span>
+              <select id="selectPageSizeTrx" onchange="handleChangePageSizeTrx()"
+                class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="all">Semua</option>
+              </select>
+              <span>data per halaman</span>
+            </label>
+
+            <label class="inline-flex items-center gap-2 font-medium">
+              <span>Cari:</span>
+              <input id="cariTrxInput" type="search" oninput="handleCariTrxInput()" placeholder="Ketik nama / NISN / setor / tarik..."
+                class="w-full sm:w-56 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </label>
+          </div>
+
           <div class="overflow-x-auto rounded-xl border border-slate-200">
             <table class="w-full text-sm text-left">
               <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
@@ -548,11 +678,49 @@
               <tbody id="tabelTrxGuru" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+
+          <div class="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+            <span id="infoJumlahTrxTampil">Menampilkan 0 data mutasi tabungan.</span>
+            <div id="kontrolHalamanTrx" class="hidden items-center gap-2">
+              <button id="btnPrevTrx" type="button" onclick="gantiHalamanTrx(-1)"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">
+                Sebelumnya
+              </button>
+              <span id="labelHalamanTrx" class="font-semibold text-slate-700">Hal 1 / 1</span>
+              <button id="btnNextTrx" type="button" onclick="gantiHalamanTrx(1)"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">
+                Berikutnya
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- Tabel Kas Kelas -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-          <h3 class="font-bold text-slate-900 mb-4">Riwayat Mutasi Kas Umum Kelas</h3>
+          <div class="mb-4">
+            <h3 class="font-bold text-slate-900">Riwayat Mutasi Kas Umum Kelas</h3>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 text-sm text-slate-700">
+            <label class="inline-flex items-center gap-2 font-medium">
+              <span>Tampilkan</span>
+              <select id="selectPageSizeKas" onchange="handleChangePageSizeKas()"
+                class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="all">Semua</option>
+              </select>
+              <span>data per halaman</span>
+            </label>
+
+            <label class="inline-flex items-center gap-2 font-medium">
+              <span>Cari:</span>
+              <input id="cariKasInput" type="search" oninput="handleCariKasInput()" placeholder="Ketik keperluan / masuk / keluar..."
+                class="w-full sm:w-56 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </label>
+          </div>
+
           <div class="overflow-x-auto rounded-xl border border-slate-200">
             <table class="w-full text-sm text-left">
               <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
@@ -566,6 +734,21 @@
               <tbody id="tabelKasGuru" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+
+          <div class="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+            <span id="infoJumlahKasTampil">Menampilkan 0 data mutasi kas kelas.</span>
+            <div id="kontrolHalamanKas" class="hidden items-center gap-2">
+              <button id="btnPrevKas" type="button" onclick="gantiHalamanKas(-1)"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">
+                Sebelumnya
+              </button>
+              <span id="labelHalamanKas" class="font-semibold text-slate-700">Hal 1 / 1</span>
+              <button id="btnNextKas" type="button" onclick="gantiHalamanKas(1)"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">
+                Berikutnya
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -575,10 +758,17 @@
     let guruAuth = { username: '', password: '' };
     let guruData = { siswa: [], transaksi_tabungan: [], kas_kelas: [], pengajuan_tabungan: [] };
     let siswaAuth = { username: '', password: '' };
+    let siswaData = { pengajuan: [], riwayat: [] };
     let buktiDataUrl = '';
-    let ukuranHalamanSiswa = 10;
-    let halamanSiswaSaatIni = 1;
-    let kataKunciCariSiswa = '';
+
+    const tabelState = {
+      siswa: { pageSize: 10, page: 1, query: '' },
+      pengajuan: { pageSize: 10, page: 1, query: '' },
+      trx: { pageSize: 10, page: 1, query: '' },
+      kas: { pageSize: 10, page: 1, query: '' },
+      swPengajuan: { pageSize: 10, page: 1, query: '' },
+      swRiwayat: { pageSize: 10, page: 1, query: '' }
+    };
 
     const today = new Date().toISOString().slice(0, 10);
     document.getElementById('trxTanggal').value = today;
@@ -689,61 +879,139 @@
       return `<a href="${str}" target="_blank" rel="noopener" class="text-indigo-600 underline font-semibold">Lihat Bukti</a>`;
     }
 
-    function getDaftarSiswaTerfilter() {
-      const semuaSiswa = guruData.siswa || [];
-      const q = kataKunciCariSiswa.trim().toLowerCase();
-      if (!q) return semuaSiswa;
-
-      return semuaSiswa.filter((s) => {
-        const nisn = String(s.nisn || '').toLowerCase();
-        const user = String(s.username || '').toLowerCase();
-        const nama = String(s.nama_lengkap || '').toLowerCase();
-        const kelas = String(s.kelas || '').toLowerCase();
-        const saldo = String(s.saldo_tabungan || '').toLowerCase();
-        return (
-          nisn.includes(q) ||
-          user.includes(q) ||
-          nama.includes(q) ||
-          kelas.includes(q) ||
-          saldo.includes(q)
-        );
-      });
-    }
-
-    function renderTabelSiswaGuru() {
-      const semuaSiswa = guruData.siswa || [];
-      const terfilter = getDaftarSiswaTerfilter();
-      const tbody = document.getElementById('tabelSiswaGuru');
-      const infoTampil = document.getElementById('infoJumlahSiswaTampil');
-      const kontrolHal = document.getElementById('kontrolHalamanSiswa');
-      const labelHal = document.getElementById('labelHalamanSiswa');
-      const btnPrev = document.getElementById('btnPrevSiswa');
-      const btnNext = document.getElementById('btnNextSiswa');
+    function prosesDataTabel(items, state, searchFieldsFn, unitLabel, infoEl, controlsEl, labelEl, prevBtn, nextBtn) {
+      const semua = Array.isArray(items) ? items : [];
+      const q = String(state.query || '').trim().toLowerCase();
+      const terfilter = q ? semua.filter((item) => searchFieldsFn(item).toLowerCase().includes(q)) : semua;
 
       if (!terfilter.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">${
-          semuaSiswa.length ? 'Tidak ada data siswa yang cocok dengan pencarian.' : 'Belum ada data siswa.'
+        infoEl.textContent = q
+          ? `Menampilkan 0 dari ${semua.length} ${unitLabel} (difilter).`
+          : `Menampilkan 0 ${unitLabel}.`;
+        controlsEl.classList.add('hidden');
+        controlsEl.classList.remove('flex');
+        return { rows: [], totalAll: semua.length, totalFiltered: 0, query: q };
+      }
+
+      const tampilSemua = state.pageSize === 'all';
+      const perPage = tampilSemua ? terfilter.length : Number(state.pageSize || 10);
+      const totalHalaman = Math.max(1, Math.ceil(terfilter.length / perPage));
+      if (state.page > totalHalaman) state.page = totalHalaman;
+      if (state.page < 1) state.page = 1;
+
+      const startIdx = tampilSemua ? 0 : (state.page - 1) * perPage;
+      const endIdx = tampilSemua ? terfilter.length : Math.min(startIdx + perPage, terfilter.length);
+
+      const suffixFilter = q ? ` dari ${semua.length} total ${unitLabel}` : '';
+      infoEl.textContent = `Menampilkan ${startIdx + 1}–${endIdx} dari ${terfilter.length} data${suffixFilter}.`;
+
+      if (!tampilSemua && totalHalaman > 1) {
+        controlsEl.classList.remove('hidden');
+        controlsEl.classList.add('flex');
+        labelEl.textContent = `Hal ${state.page} / ${totalHalaman}`;
+        prevBtn.disabled = state.page <= 1;
+        nextBtn.disabled = state.page >= totalHalaman;
+      } else {
+        controlsEl.classList.add('hidden');
+        controlsEl.classList.remove('flex');
+      }
+
+      return { rows: terfilter.slice(startIdx, endIdx), totalAll: semua.length, totalFiltered: terfilter.length, query: q };
+    }
+
+    /* ==================== RENDER TABEL GURU ==================== */
+    function renderTabelPengajuanGuru() {
+      const { rows, totalAll, query } = prosesDataTabel(
+        guruData.pengajuan_tabungan,
+        tabelState.pengajuan,
+        (p) => `${p.tanggal_ajukan} ${p.nama_lengkap} ${p.kelas} ${p.nominal} ${p.keterangan} ${p.status} ${p.catatan_guru}`,
+        'pengajuan transfer',
+        document.getElementById('infoJumlahPengajuanTampil'),
+        document.getElementById('kontrolHalamanPengajuan'),
+        document.getElementById('labelHalamanPengajuan'),
+        document.getElementById('btnPrevPengajuan'),
+        document.getElementById('btnNextPengajuan')
+      );
+
+      const tbody = document.getElementById('tabelPengajuanGuru');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">${
+          totalAll && query ? 'Tidak ada pengajuan transfer yang cocok dengan pencarian.' : 'Belum ada pengajuan transfer dari siswa.'
         }</td></tr>`;
-        infoTampil.textContent = kataKunciCariSiswa.trim()
-          ? `Menampilkan 0 dari ${semuaSiswa.length} data siswa (difilter).`
-          : 'Menampilkan 0 data siswa.';
-        kontrolHal.classList.add('hidden');
-        kontrolHal.classList.remove('flex');
         return;
       }
 
-      const tampilSemua = ukuranHalamanSiswa === 'all';
-      const perPage = tampilSemua ? terfilter.length : Number(ukuranHalamanSiswa || 10);
-      const totalHalaman = Math.max(1, Math.ceil(terfilter.length / perPage));
+      tbody.innerHTML = rows
+        .map((p) => {
+          const badgeClass =
+            p.status === 'disetujui'
+              ? 'bg-emerald-50 text-emerald-700'
+              : p.status === 'ditolak'
+              ? 'bg-rose-50 text-rose-700'
+              : 'bg-amber-50 text-amber-700';
+          const aksiHtml =
+            p.status === 'menunggu'
+              ? `<div class="flex gap-1.5">
+                  <button type="button" onclick="prosesPengajuanGuru('${p.id_pengajuan}', 'setujui')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">Setujui</button>
+                  <button type="button" onclick="prosesPengajuanGuru('${p.id_pengajuan}', 'tolak')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700">Tolak</button>
+                </div>`
+              : `<span class="text-xs text-slate-400">${p.catatan_guru || 'Selesai'}</span>`;
+          return `
+            <tr>
+              <td class="py-3 px-4 whitespace-nowrap">${String(p.tanggal_ajukan || '').slice(0, 10)}</td>
+              <td class="py-3 px-4 font-semibold text-slate-900">${p.nama_lengkap} <span class="text-xs text-slate-400 font-normal">(${p.kelas})</span></td>
+              <td class="py-3 px-4 font-bold text-indigo-600 whitespace-nowrap">${rupiah(p.nominal)}</td>
+              <td class="py-3 px-4 text-slate-600">${p.keterangan || '-'}</td>
+              <td class="py-3 px-4">${renderBuktiLink(p.link_bukti)}</td>
+              <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase ${badgeClass}">${p.status}</span></td>
+              <td class="py-3 px-4">${aksiHtml}</td>
+            </tr>`;
+        })
+        .join('');
+    }
 
-      if (halamanSiswaSaatIni > totalHalaman) halamanSiswaSaatIni = totalHalaman;
-      if (halamanSiswaSaatIni < 1) halamanSiswaSaatIni = 1;
+    function handleChangePageSizePengajuan() {
+      const val = document.getElementById('selectPageSizePengajuan')?.value || '10';
+      tabelState.pengajuan.pageSize = val === 'all' ? 'all' : Number(val);
+      tabelState.pengajuan.page = 1;
+      renderTabelPengajuanGuru();
+    }
 
-      const startIdx = tampilSemua ? 0 : (halamanSiswaSaatIni - 1) * perPage;
-      const endIdx = tampilSemua ? terfilter.length : Math.min(startIdx + perPage, terfilter.length);
-      const daftarTampil = terfilter.slice(startIdx, endIdx);
+    function handleCariPengajuanInput() {
+      tabelState.pengajuan.query = document.getElementById('cariPengajuanInput')?.value || '';
+      tabelState.pengajuan.page = 1;
+      renderTabelPengajuanGuru();
+    }
 
-      tbody.innerHTML = daftarTampil
+    function gantiHalamanPengajuan(delta) {
+      tabelState.pengajuan.page += delta;
+      renderTabelPengajuanGuru();
+    }
+
+    function renderTabelSiswaGuru() {
+      const { rows, totalAll, query } = prosesDataTabel(
+        guruData.siswa,
+        tabelState.siswa,
+        (s) => `${s.nisn} ${s.username} ${s.nama_lengkap} ${s.kelas} ${s.saldo_tabungan}`,
+        'siswa',
+        document.getElementById('infoJumlahSiswaTampil'),
+        document.getElementById('kontrolHalamanSiswa'),
+        document.getElementById('labelHalamanSiswa'),
+        document.getElementById('btnPrevSiswa'),
+        document.getElementById('btnNextSiswa')
+      );
+
+      const tbody = document.getElementById('tabelSiswaGuru');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">${
+          totalAll && query ? 'Tidak ada data siswa yang cocok dengan pencarian.' : 'Belum ada data siswa.'
+        }</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
         .map(
           (s) => `
             <tr>
@@ -755,82 +1023,264 @@
             </tr>`
         )
         .join('');
-
-      const suffixFilter = kataKunciCariSiswa.trim() ? ` dari ${semuaSiswa.length} total siswa` : '';
-      infoTampil.textContent = `Menampilkan ${startIdx + 1}–${endIdx} dari ${terfilter.length} data${suffixFilter}.`;
-
-      if (!tampilSemua && totalHalaman > 1) {
-        kontrolHal.classList.remove('hidden');
-        kontrolHal.classList.add('flex');
-        labelHal.textContent = `Hal ${halamanSiswaSaatIni} / ${totalHalaman}`;
-        btnPrev.disabled = halamanSiswaSaatIni <= 1;
-        btnNext.disabled = halamanSiswaSaatIni >= totalHalaman;
-      } else {
-        kontrolHal.classList.add('hidden');
-        kontrolHal.classList.remove('flex');
-      }
     }
 
     function handleChangePageSizeSiswa() {
       const val = document.getElementById('selectPageSizeSiswa')?.value || '10';
-      ukuranHalamanSiswa = val === 'all' ? 'all' : Number(val);
-      halamanSiswaSaatIni = 1;
+      tabelState.siswa.pageSize = val === 'all' ? 'all' : Number(val);
+      tabelState.siswa.page = 1;
       renderTabelSiswaGuru();
     }
 
     function handleCariSiswaInput() {
-      kataKunciCariSiswa = document.getElementById('cariSiswaInput')?.value || '';
-      halamanSiswaSaatIni = 1;
+      tabelState.siswa.query = document.getElementById('cariSiswaInput')?.value || '';
+      tabelState.siswa.page = 1;
       renderTabelSiswaGuru();
     }
 
     function gantiHalamanSiswa(delta) {
-      halamanSiswaSaatIni += delta;
+      tabelState.siswa.page += delta;
       renderTabelSiswaGuru();
     }
 
-    function renderDashboardSiswa(res) {
-      document.getElementById('swOutNama').textContent = res.siswa.nama_lengkap;
-      document.getElementById('swOutMeta').textContent = `@${res.siswa.username} · NISN ${res.siswa.nisn} · ${res.siswa.kelas}`;
-      document.getElementById('swOutSaldo').textContent = rupiah(res.siswa.saldo_tabungan);
+    function renderTabelTrxGuru() {
+      const { rows, totalAll, query } = prosesDataTabel(
+        guruData.transaksi_tabungan,
+        tabelState.trx,
+        (t) => `${t.tanggal} ${t.nisn} ${t.nama_lengkap} ${t.kelas} ${t.jenis} ${t.nominal} ${t.keterangan}`,
+        'mutasi tabungan',
+        document.getElementById('infoJumlahTrxTampil'),
+        document.getElementById('kontrolHalamanTrx'),
+        document.getElementById('labelHalamanTrx'),
+        document.getElementById('btnPrevTrx'),
+        document.getElementById('btnNextTrx')
+      );
 
-      const rows = res.pengajuan || [];
-      document.getElementById('swOutPengajuan').innerHTML = rows.length
-        ? rows.map((p) => {
-            const statusLower = String(p.status || '').toLowerCase();
-            const badgeClass =
-              statusLower === 'disetujui'
-                ? 'bg-emerald-50 text-emerald-700'
-                : statusLower === 'ditolak'
-                ? 'bg-rose-50 text-rose-700'
-                : 'bg-amber-50 text-amber-700';
-            const aksiHapus =
-              statusLower === 'ditolak'
-                ? `<button type="button" onclick="hapusAjuanTertolak('${p.id_pengajuan}')"
-                    class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">Hapus</button>`
-                : '<span class="text-xs text-slate-400">-</span>';
-            return `
-              <tr>
-                <td class="py-3 px-4 whitespace-nowrap">${String(p.tanggal_ajukan || '').slice(0, 10)}</td>
-                <td class="py-3 px-4 font-bold whitespace-nowrap">${rupiah(p.nominal)}</td>
-                <td class="py-3 px-4">${renderBuktiLink(p.link_bukti)}</td>
-                <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase ${badgeClass}">${p.status}</span></td>
-                <td class="py-3 px-4 text-slate-600">${p.catatan_guru || '-'}</td>
-                <td class="py-3 px-4">${aksiHapus}</td>
-              </tr>`;
-          }).join('')
-        : '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada pengajuan transfer.</td></tr>';
+      const tbody = document.getElementById('tabelTrxGuru');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">${
+          totalAll && query ? 'Tidak ada mutasi tabungan yang cocok dengan pencarian.' : 'Belum ada mutasi tabungan.'
+        }</td></tr>`;
+        return;
+      }
 
-      const trx = res.riwayat || [];
-      document.getElementById('swOutRiwayat').innerHTML = trx.length
-        ? trx.map((r) => `
+      tbody.innerHTML = rows
+        .map(
+          (t) => `
+            <tr>
+              <td class="py-3 px-4 whitespace-nowrap">${t.tanggal}</td>
+              <td class="py-3 px-4 font-mono text-xs">${t.nisn}</td>
+              <td class="py-3 px-4 font-medium">${t.nama_lengkap}</td>
+              <td class="py-3 px-4 font-bold ${t.jenis === 'setor' ? 'text-emerald-600' : 'text-rose-600'}">${String(t.jenis).toUpperCase()}</td>
+              <td class="py-3 px-4 font-bold">${rupiah(t.nominal)}</td>
+              <td class="py-3 px-4 text-slate-600">${t.keterangan || '-'}</td>
+            </tr>`
+        )
+        .join('');
+    }
+
+    function handleChangePageSizeTrx() {
+      const val = document.getElementById('selectPageSizeTrx')?.value || '10';
+      tabelState.trx.pageSize = val === 'all' ? 'all' : Number(val);
+      tabelState.trx.page = 1;
+      renderTabelTrxGuru();
+    }
+
+    function handleCariTrxInput() {
+      tabelState.trx.query = document.getElementById('cariTrxInput')?.value || '';
+      tabelState.trx.page = 1;
+      renderTabelTrxGuru();
+    }
+
+    function gantiHalamanTrx(delta) {
+      tabelState.trx.page += delta;
+      renderTabelTrxGuru();
+    }
+
+    function renderTabelKasGuru() {
+      const { rows, totalAll, query } = prosesDataTabel(
+        guruData.kas_kelas,
+        tabelState.kas,
+        (k) => `${k.tanggal} ${k.jenis} ${k.nominal} ${k.keterangan}`,
+        'mutasi kas kelas',
+        document.getElementById('infoJumlahKasTampil'),
+        document.getElementById('kontrolHalamanKas'),
+        document.getElementById('labelHalamanKas'),
+        document.getElementById('btnPrevKas'),
+        document.getElementById('btnNextKas')
+      );
+
+      const tbody = document.getElementById('tabelKasGuru');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">${
+          totalAll && query ? 'Tidak ada mutasi kas kelas yang cocok dengan pencarian.' : 'Belum ada mutasi kas kelas.'
+        }</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map(
+          (k) => `
+            <tr>
+              <td class="py-3 px-4 whitespace-nowrap">${k.tanggal}</td>
+              <td class="py-3 px-4 font-bold ${k.jenis === 'masuk' ? 'text-emerald-600' : 'text-rose-600'}">${String(k.jenis).toUpperCase()}</td>
+              <td class="py-3 px-4 font-bold">${rupiah(k.nominal)}</td>
+              <td class="py-3 px-4 text-slate-600">${k.keterangan || '-'}</td>
+            </tr>`
+        )
+        .join('');
+    }
+
+    function handleChangePageSizeKas() {
+      const val = document.getElementById('selectPageSizeKas')?.value || '10';
+      tabelState.kas.pageSize = val === 'all' ? 'all' : Number(val);
+      tabelState.kas.page = 1;
+      renderTabelKasGuru();
+    }
+
+    function handleCariKasInput() {
+      tabelState.kas.query = document.getElementById('cariKasInput')?.value || '';
+      tabelState.kas.page = 1;
+      renderTabelKasGuru();
+    }
+
+    function gantiHalamanKas(delta) {
+      tabelState.kas.page += delta;
+      renderTabelKasGuru();
+    }
+
+    /* ==================== RENDER TABEL SISWA ==================== */
+    function renderTabelSwPengajuan() {
+      const { rows, totalAll, query } = prosesDataTabel(
+        siswaData.pengajuan,
+        tabelState.swPengajuan,
+        (p) => `${p.tanggal_ajukan} ${p.nominal} ${p.status} ${p.catatan_guru}`,
+        'pengajuan',
+        document.getElementById('infoJumlahSwPengajuanTampil'),
+        document.getElementById('kontrolHalamanSwPengajuan'),
+        document.getElementById('labelHalamanSwPengajuan'),
+        document.getElementById('btnPrevSwPengajuan'),
+        document.getElementById('btnNextSwPengajuan')
+      );
+
+      const tbody = document.getElementById('swOutPengajuan');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">${
+          totalAll && query ? 'Tidak ada pengajuan yang cocok dengan pencarian.' : 'Belum ada pengajuan transfer.'
+        }</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map((p) => {
+          const statusLower = String(p.status || '').toLowerCase();
+          const badgeClass =
+            statusLower === 'disetujui'
+              ? 'bg-emerald-50 text-emerald-700'
+              : statusLower === 'ditolak'
+              ? 'bg-rose-50 text-rose-700'
+              : 'bg-amber-50 text-amber-700';
+          const aksiHapus =
+            statusLower === 'ditolak'
+              ? `<button type="button" onclick="hapusAjuanTertolak('${p.id_pengajuan}')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">Hapus</button>`
+              : '<span class="text-xs text-slate-400">-</span>';
+          return `
+            <tr>
+              <td class="py-3 px-4 whitespace-nowrap">${String(p.tanggal_ajukan || '').slice(0, 10)}</td>
+              <td class="py-3 px-4 font-bold whitespace-nowrap">${rupiah(p.nominal)}</td>
+              <td class="py-3 px-4">${renderBuktiLink(p.link_bukti)}</td>
+              <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase ${badgeClass}">${p.status}</span></td>
+              <td class="py-3 px-4 text-slate-600">${p.catatan_guru || '-'}</td>
+              <td class="py-3 px-4">${aksiHapus}</td>
+            </tr>`;
+        })
+        .join('');
+    }
+
+    function handleChangePageSizeSwPengajuan() {
+      const val = document.getElementById('selectPageSizeSwPengajuan')?.value || '10';
+      tabelState.swPengajuan.pageSize = val === 'all' ? 'all' : Number(val);
+      tabelState.swPengajuan.page = 1;
+      renderTabelSwPengajuan();
+    }
+
+    function handleCariSwPengajuanInput() {
+      tabelState.swPengajuan.query = document.getElementById('cariSwPengajuanInput')?.value || '';
+      tabelState.swPengajuan.page = 1;
+      renderTabelSwPengajuan();
+    }
+
+    function gantiHalamanSwPengajuan(delta) {
+      tabelState.swPengajuan.page += delta;
+      renderTabelSwPengajuan();
+    }
+
+    function renderTabelSwRiwayat() {
+      const { rows, totalAll, query } = prosesDataTabel(
+        siswaData.riwayat,
+        tabelState.swRiwayat,
+        (r) => `${r.tanggal} ${r.jenis} ${r.nominal} ${r.keterangan}`,
+        'riwayat transaksi',
+        document.getElementById('infoJumlahSwRiwayatTampil'),
+        document.getElementById('kontrolHalamanSwRiwayat'),
+        document.getElementById('labelHalamanSwRiwayat'),
+        document.getElementById('btnPrevSwRiwayat'),
+        document.getElementById('btnNextSwRiwayat')
+      );
+
+      const tbody = document.getElementById('swOutRiwayat');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">${
+          totalAll && query ? 'Tidak ada riwayat transaksi yang cocok dengan pencarian.' : 'Belum ada riwayat transaksi tabungan.'
+        }</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map(
+          (r) => `
             <tr>
               <td class="py-3 px-4 whitespace-nowrap">${r.tanggal}</td>
               <td class="py-3 px-4 font-bold ${r.jenis === 'setor' ? 'text-emerald-600' : 'text-rose-600'}">${String(r.jenis).toUpperCase()}</td>
               <td class="py-3 px-4 font-bold whitespace-nowrap">${rupiah(r.nominal)}</td>
               <td class="py-3 px-4 text-slate-600">${r.keterangan || '-'}</td>
-            </tr>`).join('')
-        : '<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada riwayat transaksi tabungan.</td></tr>';
+            </tr>`
+        )
+        .join('');
+    }
+
+    function handleChangePageSizeSwRiwayat() {
+      const val = document.getElementById('selectPageSizeSwRiwayat')?.value || '10';
+      tabelState.swRiwayat.pageSize = val === 'all' ? 'all' : Number(val);
+      tabelState.swRiwayat.page = 1;
+      renderTabelSwRiwayat();
+    }
+
+    function handleCariSwRiwayatInput() {
+      tabelState.swRiwayat.query = document.getElementById('cariSwRiwayatInput')?.value || '';
+      tabelState.swRiwayat.page = 1;
+      renderTabelSwRiwayat();
+    }
+
+    function gantiHalamanSwRiwayat(delta) {
+      tabelState.swRiwayat.page += delta;
+      renderTabelSwRiwayat();
+    }
+
+    /* ==================== PORTAL SISWA ==================== */
+    function renderDashboardSiswa(res) {
+      document.getElementById('swOutNama').textContent = res.siswa.nama_lengkap;
+      document.getElementById('swOutMeta').textContent = `@${res.siswa.username} · NISN ${res.siswa.nisn} · ${res.siswa.kelas}`;
+      document.getElementById('swOutSaldo').textContent = rupiah(res.siswa.saldo_tabungan);
+
+      siswaData = {
+        pengajuan: res.pengajuan || [],
+        riwayat: res.riwayat || []
+      };
+
+      renderTabelSwPengajuan();
+      renderTabelSwRiwayat();
     }
 
     async function segarkanDataSiswa() {
@@ -873,7 +1323,16 @@
 
     function logoutSiswa() {
       siswaAuth = { username: '', password: '' };
+      siswaData = { pengajuan: [], riwayat: [] };
       buktiDataUrl = '';
+      tabelState.swPengajuan.page = 1;
+      tabelState.swPengajuan.query = '';
+      tabelState.swRiwayat.page = 1;
+      tabelState.swRiwayat.query = '';
+      ['cariSwPengajuanInput', 'cariSwRiwayatInput'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
       document.getElementById('siswaDashboard').classList.add('hidden');
       document.getElementById('siswaLoginCard').classList.remove('hidden');
       document.getElementById('swUser').value = '';
@@ -1034,60 +1493,10 @@
       document.getElementById('trxNisn').innerHTML = opsiSiswa;
       document.getElementById('resetNisn').innerHTML = opsiSiswa;
 
-      const pengajuan = res.pengajuan_tabungan || [];
-      document.getElementById('tabelPengajuanGuru').innerHTML = pengajuan.length
-        ? pengajuan.map((p) => {
-            const badgeClass =
-              p.status === 'disetujui'
-                ? 'bg-emerald-50 text-emerald-700'
-                : p.status === 'ditolak'
-                ? 'bg-rose-50 text-rose-700'
-                : 'bg-amber-50 text-amber-700';
-            const aksiHtml =
-              p.status === 'menunggu'
-                ? `<div class="flex gap-1.5">
-                    <button type="button" onclick="prosesPengajuanGuru('${p.id_pengajuan}', 'setujui')"
-                      class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">Setujui</button>
-                    <button type="button" onclick="prosesPengajuanGuru('${p.id_pengajuan}', 'tolak')"
-                      class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700">Tolak</button>
-                  </div>`
-                : `<span class="text-xs text-slate-400">${p.catatan_guru || 'Selesai'}</span>`;
-            return `
-              <tr>
-                <td class="py-3 px-4 whitespace-nowrap">${String(p.tanggal_ajukan || '').slice(0, 10)}</td>
-                <td class="py-3 px-4 font-semibold text-slate-900">${p.nama_lengkap} <span class="text-xs text-slate-400 font-normal">(${p.kelas})</span></td>
-                <td class="py-3 px-4 font-bold text-indigo-600 whitespace-nowrap">${rupiah(p.nominal)}</td>
-                <td class="py-3 px-4 text-slate-600">${p.keterangan || '-'}</td>
-                <td class="py-3 px-4">${renderBuktiLink(p.link_bukti)}</td>
-                <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase ${badgeClass}">${p.status}</span></td>
-                <td class="py-3 px-4">${aksiHtml}</td>
-              </tr>`;
-          }).join('')
-        : '<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada pengajuan transfer dari siswa.</td></tr>';
-
+      renderTabelPengajuanGuru();
       renderTabelSiswaGuru();
-
-      document.getElementById('tabelTrxGuru').innerHTML = res.transaksi_tabungan.length
-        ? res.transaksi_tabungan.map((t) => `
-            <tr>
-              <td class="py-3 px-4 whitespace-nowrap">${t.tanggal}</td>
-              <td class="py-3 px-4 font-mono text-xs">${t.nisn}</td>
-              <td class="py-3 px-4 font-medium">${t.nama_lengkap}</td>
-              <td class="py-3 px-4 font-bold ${t.jenis === 'setor' ? 'text-emerald-600' : 'text-rose-600'}">${t.jenis.toUpperCase()}</td>
-              <td class="py-3 px-4 font-bold">${rupiah(t.nominal)}</td>
-              <td class="py-3 px-4 text-slate-600">${t.keterangan || '-'}</td>
-            </tr>`).join('')
-        : '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada mutasi tabungan.</td></tr>';
-
-      document.getElementById('tabelKasGuru').innerHTML = res.kas_kelas.length
-        ? res.kas_kelas.map((k) => `
-            <tr>
-              <td class="py-3 px-4 whitespace-nowrap">${k.tanggal}</td>
-              <td class="py-3 px-4 font-bold ${k.jenis === 'masuk' ? 'text-emerald-600' : 'text-rose-600'}">${k.jenis.toUpperCase()}</td>
-              <td class="py-3 px-4 font-bold">${rupiah(k.nominal)}</td>
-              <td class="py-3 px-4 text-slate-600">${k.keterangan || '-'}</td>
-            </tr>`).join('')
-        : '<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada mutasi kas kelas.</td></tr>';
+      renderTabelTrxGuru();
+      renderTabelKasGuru();
     }
 
     async function prosesPengajuanGuru(idPengajuan, keputusan) {
@@ -1133,10 +1542,14 @@
 
     function logoutGuru() {
       guruAuth = { username: '', password: '' };
-      halamanSiswaSaatIni = 1;
-      kataKunciCariSiswa = '';
-      const cariEl = document.getElementById('cariSiswaInput');
-      if (cariEl) cariEl.value = '';
+      ['siswa', 'pengajuan', 'trx', 'kas'].forEach((k) => {
+        tabelState[k].page = 1;
+        tabelState[k].query = '';
+      });
+      ['cariSiswaInput', 'cariPengajuanInput', 'cariTrxInput', 'cariKasInput'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
       document.getElementById('guruDashboard').classList.add('hidden');
       document.getElementById('guruLoginCard').classList.remove('hidden');
       document.getElementById('grPass').value = '';
