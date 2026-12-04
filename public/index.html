@@ -474,16 +474,31 @@
 
         <!-- Tabel Data Siswa -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-            <div>
-              <h3 class="font-bold text-slate-900">Data Tabungan Seluruh Siswa</h3>
-              <p id="infoJumlahSiswaTampil" class="text-xs text-slate-500 mt-0.5">Menampilkan maksimal 10 data siswa.</p>
-            </div>
-            <button id="btnLihatBanyakSiswa" type="button" onclick="toggleLihatBanyakSiswa()"
-              class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 self-start sm:self-auto transition">
-              Lihat Banyak
-            </button>
+          <div class="mb-4">
+            <h3 class="font-bold text-slate-900">Data Tabungan Seluruh Siswa</h3>
           </div>
+
+          <!-- Kontrol Tampilkan per Halaman & Cari -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 text-sm text-slate-700">
+            <label class="inline-flex items-center gap-2 font-medium">
+              <span>Tampilkan</span>
+              <select id="selectPageSizeSiswa" onchange="handleChangePageSizeSiswa()"
+                class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="all">Semua</option>
+              </select>
+              <span>data per halaman</span>
+            </label>
+
+            <label class="inline-flex items-center gap-2 font-medium">
+              <span>Cari:</span>
+              <input id="cariSiswaInput" type="search" oninput="handleCariSiswaInput()" placeholder="Ketik nama / NISN / kelas..."
+                class="w-full sm:w-56 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </label>
+          </div>
+
           <div class="overflow-x-auto rounded-xl border border-slate-200">
             <table class="w-full text-sm text-left">
               <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
@@ -497,6 +512,21 @@
               </thead>
               <tbody id="tabelSiswaGuru" class="divide-y divide-slate-100"></tbody>
             </table>
+          </div>
+
+          <div class="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+            <span id="infoJumlahSiswaTampil">Menampilkan 0 data siswa.</span>
+            <div id="kontrolHalamanSiswa" class="hidden items-center gap-2">
+              <button id="btnPrevSiswa" type="button" onclick="gantiHalamanSiswa(-1)"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">
+                Sebelumnya
+              </button>
+              <span id="labelHalamanSiswa" class="font-semibold text-slate-700">Hal 1 / 1</span>
+              <button id="btnNextSiswa" type="button" onclick="gantiHalamanSiswa(1)"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">
+                Berikutnya
+              </button>
+            </div>
           </div>
         </div>
 
@@ -546,7 +576,9 @@
     let guruData = { siswa: [], transaksi_tabungan: [], kas_kelas: [], pengajuan_tabungan: [] };
     let siswaAuth = { username: '', password: '' };
     let buktiDataUrl = '';
-    let tampilkanSemuaSiswa = false;
+    let ukuranHalamanSiswa = 10;
+    let halamanSiswaSaatIni = 1;
+    let kataKunciCariSiswa = '';
 
     const today = new Date().toISOString().slice(0, 10);
     document.getElementById('trxTanggal').value = today;
@@ -657,33 +689,61 @@
       return `<a href="${str}" target="_blank" rel="noopener" class="text-indigo-600 underline font-semibold">Lihat Bukti</a>`;
     }
 
+    function getDaftarSiswaTerfilter() {
+      const semuaSiswa = guruData.siswa || [];
+      const q = kataKunciCariSiswa.trim().toLowerCase();
+      if (!q) return semuaSiswa;
+
+      return semuaSiswa.filter((s) => {
+        const nisn = String(s.nisn || '').toLowerCase();
+        const user = String(s.username || '').toLowerCase();
+        const nama = String(s.nama_lengkap || '').toLowerCase();
+        const kelas = String(s.kelas || '').toLowerCase();
+        const saldo = String(s.saldo_tabungan || '').toLowerCase();
+        return (
+          nisn.includes(q) ||
+          user.includes(q) ||
+          nama.includes(q) ||
+          kelas.includes(q) ||
+          saldo.includes(q)
+        );
+      });
+    }
+
     function renderTabelSiswaGuru() {
       const semuaSiswa = guruData.siswa || [];
-      const btnLihatBanyak = document.getElementById('btnLihatBanyakSiswa');
+      const terfilter = getDaftarSiswaTerfilter();
+      const tbody = document.getElementById('tabelSiswaGuru');
       const infoTampil = document.getElementById('infoJumlahSiswaTampil');
+      const kontrolHal = document.getElementById('kontrolHalamanSiswa');
+      const labelHal = document.getElementById('labelHalamanSiswa');
+      const btnPrev = document.getElementById('btnPrevSiswa');
+      const btnNext = document.getElementById('btnNextSiswa');
 
-      if (!semuaSiswa.length) {
-        infoTampil.textContent = 'Belum ada data siswa.';
-        btnLihatBanyak.classList.add('hidden');
-        document.getElementById('tabelSiswaGuru').innerHTML =
-          '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data siswa.</td></tr>';
+      if (!terfilter.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">${
+          semuaSiswa.length ? 'Tidak ada data siswa yang cocok dengan pencarian.' : 'Belum ada data siswa.'
+        }</td></tr>`;
+        infoTampil.textContent = kataKunciCariSiswa.trim()
+          ? `Menampilkan 0 dari ${semuaSiswa.length} data siswa (difilter).`
+          : 'Menampilkan 0 data siswa.';
+        kontrolHal.classList.add('hidden');
+        kontrolHal.classList.remove('flex');
         return;
       }
 
-      if (semuaSiswa.length > 10) {
-        btnLihatBanyak.classList.remove('hidden');
-        btnLihatBanyak.textContent = tampilkanSemuaSiswa ? 'Tampilkan 10 Data' : 'Lihat Banyak';
-      } else {
-        tampilkanSemuaSiswa = false;
-        btnLihatBanyak.classList.add('hidden');
-      }
+      const tampilSemua = ukuranHalamanSiswa === 'all';
+      const perPage = tampilSemua ? terfilter.length : Number(ukuranHalamanSiswa || 10);
+      const totalHalaman = Math.max(1, Math.ceil(terfilter.length / perPage));
 
-      const daftarTampil = tampilkanSemuaSiswa ? semuaSiswa : semuaSiswa.slice(0, 10);
-      infoTampil.textContent = tampilkanSemuaSiswa
-        ? `Menampilkan seluruh ${semuaSiswa.length} data siswa.`
-        : `Menampilkan ${daftarTampil.length} dari ${semuaSiswa.length} data siswa.`;
+      if (halamanSiswaSaatIni > totalHalaman) halamanSiswaSaatIni = totalHalaman;
+      if (halamanSiswaSaatIni < 1) halamanSiswaSaatIni = 1;
 
-      document.getElementById('tabelSiswaGuru').innerHTML = daftarTampil
+      const startIdx = tampilSemua ? 0 : (halamanSiswaSaatIni - 1) * perPage;
+      const endIdx = tampilSemua ? terfilter.length : Math.min(startIdx + perPage, terfilter.length);
+      const daftarTampil = terfilter.slice(startIdx, endIdx);
+
+      tbody.innerHTML = daftarTampil
         .map(
           (s) => `
             <tr>
@@ -695,10 +755,37 @@
             </tr>`
         )
         .join('');
+
+      const suffixFilter = kataKunciCariSiswa.trim() ? ` dari ${semuaSiswa.length} total siswa` : '';
+      infoTampil.textContent = `Menampilkan ${startIdx + 1}–${endIdx} dari ${terfilter.length} data${suffixFilter}.`;
+
+      if (!tampilSemua && totalHalaman > 1) {
+        kontrolHal.classList.remove('hidden');
+        kontrolHal.classList.add('flex');
+        labelHal.textContent = `Hal ${halamanSiswaSaatIni} / ${totalHalaman}`;
+        btnPrev.disabled = halamanSiswaSaatIni <= 1;
+        btnNext.disabled = halamanSiswaSaatIni >= totalHalaman;
+      } else {
+        kontrolHal.classList.add('hidden');
+        kontrolHal.classList.remove('flex');
+      }
     }
 
-    function toggleLihatBanyakSiswa() {
-      tampilkanSemuaSiswa = !tampilkanSemuaSiswa;
+    function handleChangePageSizeSiswa() {
+      const val = document.getElementById('selectPageSizeSiswa')?.value || '10';
+      ukuranHalamanSiswa = val === 'all' ? 'all' : Number(val);
+      halamanSiswaSaatIni = 1;
+      renderTabelSiswaGuru();
+    }
+
+    function handleCariSiswaInput() {
+      kataKunciCariSiswa = document.getElementById('cariSiswaInput')?.value || '';
+      halamanSiswaSaatIni = 1;
+      renderTabelSiswaGuru();
+    }
+
+    function gantiHalamanSiswa(delta) {
+      halamanSiswaSaatIni += delta;
       renderTabelSiswaGuru();
     }
 
@@ -1046,7 +1133,10 @@
 
     function logoutGuru() {
       guruAuth = { username: '', password: '' };
-      tampilkanSemuaSiswa = false;
+      halamanSiswaSaatIni = 1;
+      kataKunciCariSiswa = '';
+      const cariEl = document.getElementById('cariSiswaInput');
+      if (cariEl) cariEl.value = '';
       document.getElementById('guruDashboard').classList.add('hidden');
       document.getElementById('guruLoginCard').classList.remove('hidden');
       document.getElementById('grPass').value = '';
