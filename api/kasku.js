@@ -35,6 +35,8 @@ const globalStore = globalThis.__KASKU_DEMO_STORE__ || {
 };
 globalThis.__KASKU_DEMO_STORE__ = globalStore;
 
+const BUCKET_BUKTI = 'bukti-transfer';
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ ok: false, message: 'Method tidak diizinkan.' });
@@ -69,6 +71,74 @@ export default async function handler(req, res) {
       throw new Error((data && data.message) || `Database error (${response.status})`);
     }
     return data;
+  };
+
+  const uploadBuktiStorage = async (nisn, linkBukti) => {
+    const raw = String(linkBukti || '').trim();
+    if (!raw) throw new Error('Bukti transfer wajib dilampirkan.');
+
+    if (!pakaiDatabaseOnline) {
+      return raw;
+    }
+
+    const match = raw.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    if (!match) {
+      return raw;
+    }
+
+    const mimeType = match[1].toLowerCase();
+    const ext =
+      mimeType.includes('png') ? 'png' :
+      mimeType.includes('webp') ? 'webp' :
+      mimeType.includes('gif') ? 'gif' : 'jpg';
+
+    const buffer = Buffer.from(match[2], 'base64');
+    const safeNisn = String(nisn || 'siswa').replace(/[^a-zA-Z0-9_-]/g, '');
+    const objectPath = `${safeNisn}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+    const uploadRes = await fetch(`${supabaseUrl}/storage/v1/object/${BUCKET_BUKTI}/${objectPath}`, {
+      method: 'POST',
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        'Content-Type': mimeType,
+        'x-upsert': 'true'
+      },
+      body: buffer
+    });
+
+    if (!uploadRes.ok) {
+      const errText = await uploadRes.text();
+      throw new Error(errText || `Gagal mengunggah bukti ke Storage (${uploadRes.status})`);
+    }
+
+    return `${supabaseUrl}/storage/v1/object/public/${BUCKET_BUKTI}/${objectPath}`;
+  };
+
+  const hapusBuktiStorage = async (linkBukti) => {
+    if (!pakaiDatabaseOnline) return;
+    const raw = String(linkBukti || '').trim();
+    if (!raw || raw.startsWith('data:')) return;
+
+    const marker = `/storage/v1/object/public/${BUCKET_BUKTI}/`;
+    const idx = raw.indexOf(marker);
+    if (idx === -1) return;
+
+    const objectPath = decodeURIComponent(raw.slice(idx + marker.length).split('?')[0]);
+    if (!objectPath) return;
+
+    const delRes = await fetch(`${supabaseUrl}/storage/v1/object/${BUCKET_BUKTI}/${objectPath}`, {
+      method: 'DELETE',
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`
+      }
+    });
+
+    if (!delRes.ok && delRes.status !== 404) {
+      const errText = await delRes.text();
+      throw new Error(errText || `Gagal menghapus file bukti (${delRes.status})`);
+    }
   };
 
   const verifikasiGuru = async (username, password) => {
@@ -166,10 +236,12 @@ export default async function handler(req, res) {
 
       const nominal = Number((payload && payload.nominal) || 0);
       const keterangan = String((payload && payload.keterangan) || '').trim();
-      const linkBukti = String((payload && payload.link_bukti) || '').trim();
+      const rawBukti = String((payload && payload.link_bukti) || '').trim();
 
       if (nominal <= 0) return res.status(200).json({ ok: false, message: 'Nominal setoran harus lebih dari Rp 0.' });
-      if (!linkBukti) return res.status(200).json({ ok: false, message: 'Bukti transfer wajib dilampirkan.' });
+      if (!rawBukti) return res.status(200).json({ ok: false, message: 'Bukti transfer wajib dilampirkan.' });
+
+      const urlBukti = await uploadBuktiStorage(sw.nisn, rawBukti);
 
       const itemBaru = {
         id_pengajuan: 'AJU-' + Date.now(),
@@ -177,7 +249,7 @@ export default async function handler(req, res) {
         nisn: sw.nisn,
         nominal,
         keterangan: keterangan || 'Setor via transfer',
-        link_bukti: linkBukti,
+        link_bukti: urlBukti,
         status: 'menunggu',
         tanggal_proses: null,
         catatan_guru: ''
@@ -209,13 +281,19 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true, message: 'Daftar ajuan tertolak berhasil dihapus.' });
       }
 
-      const deleted = await sbFetch(
+      const targetRows = await sbFetch(
+        `pengajuan_tabungan?id_pengajuan=eq.${encodeURIComponent(idPengajuan)}&nisn=eq.${encodeURIComponent(sw.nisn)}&status=eq.ditolak`
+      );
+      const target = Array.isArray(targetRows) ? targetRows[0] : null;
+      if (!target) {
+        return res.status(200).json({ ok: false, message: 'Hanya ajuan berstatus DITOLAK milik Anda yang dapat dihapus.' });
+      }
+
+      await hapusBuktiStorage(target.link_bukti);
+      await sbFetch(
         `pengajuan_tabungan?id_pengajuan=eq.${encodeURIComponent(idPengajuan)}&nisn=eq.${encodeURIComponent(sw.nisn)}&status=eq.ditolak`,
         { method: 'DELETE' }
       );
-      if (!Array.isArray(deleted) || deleted.length === 0) {
-        return res.status(200).json({ ok: false, message: 'Hanya ajuan berstatus DITOLAK milik Anda yang dapat dihapus.' });
-      }
       return res.status(200).json({ ok: true, message: 'Daftar ajuan tertolak berhasil dihapus.' });
     }
 
@@ -332,13 +410,15 @@ export default async function handler(req, res) {
           ajuan.status = 'disetujui';
           ajuan.tanggal_proses = new Date().toISOString();
           ajuan.catatan_guru = catatanGuru || 'Dana masuk, disetujui';
-          return res.status(200).json({ ok: true, message: 'Pengajuan disetujui dan saldo siswa bertambah.' });
+          ajuan.link_bukti = '';
+          return res.status(200).json({ ok: true, message: 'Pengajuan disetujui, saldo bertambah, dan riwayat transaksi tersimpan.' });
         }
 
         ajuan.status = 'ditolak';
         ajuan.tanggal_proses = new Date().toISOString();
         ajuan.catatan_guru = catatanGuru || 'Ditolak / dana belum masuk';
-        return res.status(200).json({ ok: true, message: 'Pengajuan transfer telah ditolak.' });
+        ajuan.link_bukti = '';
+        return res.status(200).json({ ok: true, message: 'Pengajuan transfer telah ditolak dan file bukti dibersihkan.' });
       }
 
       const rows = await sbFetch(`pengajuan_tabungan?id_pengajuan=eq.${encodeURIComponent(idPengajuan)}`);
@@ -367,26 +447,30 @@ export default async function handler(req, res) {
             keterangan: (ajuan.keterangan || 'Setor bukti transfer') + ' (Disetujui guru)'
           })
         });
+        await hapusBuktiStorage(ajuan.link_bukti);
         await sbFetch(`pengajuan_tabungan?id_pengajuan=eq.${encodeURIComponent(idPengajuan)}`, {
           method: 'PATCH',
           body: JSON.stringify({
             status: 'disetujui',
             tanggal_proses: new Date().toISOString(),
-            catatan_guru: catatanGuru || 'Dana masuk, disetujui'
+            catatan_guru: catatanGuru || 'Dana masuk, disetujui',
+            link_bukti: ''
           })
         });
-        return res.status(200).json({ ok: true, message: 'Pengajuan disetujui dan saldo siswa bertambah.' });
+        return res.status(200).json({ ok: true, message: 'Pengajuan disetujui, file bukti dihapus, dan riwayat transaksi tersimpan.' });
       }
 
+      await hapusBuktiStorage(ajuan.link_bukti);
       await sbFetch(`pengajuan_tabungan?id_pengajuan=eq.${encodeURIComponent(idPengajuan)}`, {
         method: 'PATCH',
         body: JSON.stringify({
           status: 'ditolak',
           tanggal_proses: new Date().toISOString(),
-          catatan_guru: catatanGuru || 'Ditolak / dana belum masuk'
+          catatan_guru: catatanGuru || 'Ditolak / dana belum masuk',
+          link_bukti: ''
         })
       });
-      return res.status(200).json({ ok: true, message: 'Pengajuan transfer telah ditolak.' });
+      return res.status(200).json({ ok: true, message: 'Pengajuan ditolak dan file bukti di Storage telah dihapus.' });
     }
 
     if (action === 'tambahSiswa') {
